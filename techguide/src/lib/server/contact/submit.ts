@@ -60,7 +60,10 @@ export async function submitContactForm(
       data: {
         ok: false as const,
         values: submission,
-        fieldErrors: { email: 'メールを受信できるアドレスか確認してください。' },
+        fieldErrors: {
+          email:
+            '入力したメールアドレスで受信できない可能性があります。入力間違いがないか確認してください。',
+        },
         message: '入力内容を確認してください。',
         analyticsError: 'validation' as const,
       },
