@@ -65,6 +65,7 @@ export const newsItems: readonly NewsItem[] = [
       width: 1200,
       height: 900,
     },
+    showDetailImageInList: true,
     sections: [
       {
         title: '仕事で大切にしたいこと',
