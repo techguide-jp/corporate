@@ -34,6 +34,7 @@ export interface NewsItem {
     width: number;
     height: number;
   };
+  showDetailImageInList?: boolean;
   sections: NewsSection[];
   links?: NewsLink[];
 }

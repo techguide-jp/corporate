@@ -26,6 +26,7 @@ export const newsItems: readonly NewsItem[] = [
       width: 1200,
       height: 646,
     },
+    showDetailImageInList: true,
     sections: [
       {
         title: 'ブラウザでアドレスを確認',

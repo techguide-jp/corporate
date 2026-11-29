@@ -19,17 +19,24 @@
 
 <div class={`news-list news-list--${variant}`}>
   {#each items as item (item.slug)}
+    {@const detailImage =
+      variant === 'default' && item.showDetailImageInList ? item.detailImage : undefined}
+    {@const image = detailImage ?? item.image}
     <article class="news-list__item">
       <a
-        class:news-list__link--without-image={!item.image}
+        class:news-list__link--without-image={!image}
         href={resolve(...getResolveArgs(getNewsHref(item.slug)))}
       >
-        {#if item.image}
-          <div class="news-list__image">
+        {#if image}
+          <div
+            class="news-list__image"
+            class:news-list__image--detail={detailImage}
+            style:aspect-ratio={detailImage && `${detailImage.width} / ${detailImage.height}`}
+          >
             <img
-              src={asset(item.image.src)}
-              alt={item.image.alt}
-              style:object-position={item.image.position ?? 'center'}
+              src={asset(image.src)}
+              alt={image.alt}
+              style:object-position={image.position ?? 'center'}
               loading="lazy"
               decoding="async"
             />
@@ -100,7 +107,16 @@
     transition: transform 0.35s ease;
   }
 
-  a:hover .news-list__image img {
+  .news-list__image--detail {
+    align-self: center;
+    min-height: 0;
+  }
+
+  .news-list__image--detail img {
+    object-fit: contain;
+  }
+
+  a:hover .news-list__image:not(.news-list__image--detail) img {
     transform: scale(1.035);
   }
 
