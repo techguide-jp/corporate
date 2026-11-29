@@ -20,6 +20,12 @@ export const newsItems: readonly NewsItem[] = [
     status: 'published',
     publishedAt: '2026-11-29',
     lead: '確認メールが届かないとき、アドレスの打ち間違いや受信設定が原因かを調べるのは手間がかかります。メールを送る前に受信先をチェックできるよう、email-checkを公開しました。',
+    detailImage: {
+      src: '/images/news/email-check-initial-screen.webp',
+      alt: 'メールチェックの初期画面。メールアドレスの存在確認の説明と、入力前のチェックフォームが並ぶ',
+      width: 1200,
+      height: 646,
+    },
     sections: [
       {
         title: 'ブラウザでアドレスを確認',
