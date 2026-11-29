@@ -9,6 +9,7 @@
   import NewsSection from '$lib/components/sections/NewsSection.svelte';
   import Services from '$lib/components/sections/Services.svelte';
   import ShowcaseSection from '$lib/components/sections/ShowcaseSection.svelte';
+  import { featuredProductItems, featuredProductLinks } from '$lib/data/products';
   import {
     buildOrganizationJsonLd,
     buildProfessionalServiceJsonLd,
@@ -23,8 +24,6 @@
     hero,
     navItems,
     pageSeo,
-    productItems,
-    productLinks,
     services,
     story,
     workItems,
@@ -65,8 +64,8 @@
     id="products"
     title="プロダクト"
     subtitle="TechGuideが開発・運営するサービスとアプリです。"
-    items={productItems}
-    links={productLinks}
+    items={featuredProductItems}
+    links={featuredProductLinks}
   />
   <ShowcaseSection
     id="works"

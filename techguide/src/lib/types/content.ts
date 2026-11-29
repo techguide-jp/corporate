@@ -70,6 +70,7 @@ export interface ShowcaseItem {
   description: string;
   scope?: string;
   image: string;
+  imageFit?: 'cover' | 'contain';
   href: string;
   ctaLabel: string;
 }

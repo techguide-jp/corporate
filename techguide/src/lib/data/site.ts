@@ -11,7 +11,6 @@ import type {
   ServiceDetail,
   ServiceItem,
   SiteMetadata,
-  ShowcaseItem,
   StoryContent,
 } from '$lib/types/content';
 
@@ -38,6 +37,7 @@ const engineerYouTubeUrl = 'https://www.youtube.com/@mote-engi';
 export const pageSeo: Record<
   | 'home'
   | 'services'
+  | 'products'
   | 'articles'
   | 'news'
   | 'contact'
@@ -62,6 +62,12 @@ export const pageSeo: Record<
     path: '/services/',
     image: '/images/services/development-visual.webp',
     imageAlt: 'TechGuideがお手伝いできることを紹介するページのビジュアル',
+  },
+  products: {
+    title: 'プロダクト | TechGuide',
+    description:
+      'TechGuideが開発・運営するサービスとアプリの一覧です。イベント運営、メール配信、店舗業務、AIツールなどのプロダクトをご紹介します。',
+    path: '/products/',
   },
   articles: {
     title: '記事 | TechGuide',
@@ -137,7 +143,7 @@ export const pageSeo: Record<
 
 export const navItems: NavItem[] = [
   { label: '支援内容', href: '/services/' },
-  { label: 'プロダクト', href: '/#products' },
+  { label: 'プロダクト', href: '/products/' },
   { label: '実績', href: '/#works' },
   { label: '記事', href: '/articles/' },
   { label: 'お知らせ', href: '/news/' },
@@ -279,35 +285,6 @@ export const services: ServiceItem[] = [
     image: '/images/services/ai-visual.webp',
     imageAlt: 'AI活用・エンジニア育成',
   },
-];
-
-export const productItems: ShowcaseItem[] = [
-  {
-    title: 'TicketCraft',
-    description: 'イベントの申込・決済・当日受付をまとめて管理できます。',
-    image: '/images/showcase/ticketcraft-hero.webp',
-    href: 'https://ticketcraft.jp/',
-    ctaLabel: 'イベント運営サービスを見る',
-  },
-  {
-    title: 'AudioScript',
-    description: '音声や動画を文字起こしし、聞き返したい発言をすぐに探せます。',
-    image: '/images/showcase/audioscript-hero.webp',
-    href: 'https://audioscript.work/',
-    ctaLabel: '文字起こしツールを見る',
-  },
-  {
-    title: 'Koi-Tre（コイトレ）',
-    description: '初対面やデートの会話をAI相手に練習し、返し方のヒントを得られます。',
-    image: '/images/showcase/koi-tre-hero.webp',
-    href: 'https://app.koi-tre.com/',
-    ctaLabel: 'コイトレを見る',
-  },
-];
-
-export const productLinks: Pick<ActionLink, 'label' | 'href'>[] = [
-  { label: 'MacClipy', href: '/macclipy/' },
-  { label: 'SafeQR', href: '/safeqr/' },
 ];
 
 export const workLinks: Pick<ActionLink, 'label' | 'href'>[] = [

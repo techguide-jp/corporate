@@ -14,7 +14,10 @@
   let { companyName, items }: Props = $props();
   const currentYear = new Date().getFullYear();
   const linkGroups = [
-    { title: 'サービス・実績', paths: ['/services/', '/#works', chigasakiHubLink.href] },
+    {
+      title: 'サービス・実績',
+      paths: ['/services/', '/products/', '/#works', chigasakiHubLink.href],
+    },
     { title: '会社情報', paths: ['/#company', '/profile/', '/recruit/', '/contact/'] },
   ];
   const footerItems = $derived([

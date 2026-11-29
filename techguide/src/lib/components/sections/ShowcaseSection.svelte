@@ -9,12 +9,21 @@
     id: string;
     title: string;
     subtitle?: string;
+    headingLevel?: 1 | 2;
     items: ShowcaseItem[];
     links?: Pick<ActionLink, 'label' | 'href'>[];
     surface?: 'plain' | 'soft';
   }
 
-  let { id, title, subtitle, items, links = [], surface = 'plain' }: Props = $props();
+  let {
+    id,
+    title,
+    subtitle,
+    headingLevel = 2,
+    items,
+    links = [],
+    surface = 'plain',
+  }: Props = $props();
 
   function trackOutboundLink(href: string, label: string) {
     trackEvent('outbound_link_click', {
@@ -41,7 +50,7 @@
 
 <section class={`section showcase showcase--${surface}`} {id}>
   <div class="container">
-    <SectionHeading {title} {subtitle} />
+    <SectionHeading {title} {subtitle} level={headingLevel} />
 
     <div class="showcase__grid">
       {#each items as item (item.href)}
@@ -52,7 +61,12 @@
               href={resolve(...getResolveArgs(item.href))}
               aria-label={`${item.title} を開く`}
             >
-              <img src={asset(item.image)} alt={item.title} loading="lazy" />
+              <img
+                class:showcase-card__image--contain={item.imageFit === 'contain'}
+                src={asset(item.image)}
+                alt={item.title}
+                loading="lazy"
+              />
             </a>
           {:else}
             <a
@@ -63,12 +77,19 @@
               aria-label={`${item.title} を開く`}
               onclick={() => trackOutboundLink(item.href, item.title)}
             >
-              <img src={asset(item.image)} alt={item.title} loading="lazy" />
+              <img
+                class:showcase-card__image--contain={item.imageFit === 'contain'}
+                src={asset(item.image)}
+                alt={item.title}
+                loading="lazy"
+              />
             </a>
           {/if}
 
           <div class="showcase-card__body">
-            <h3>{item.title}</h3>
+            <svelte:element this={headingLevel === 1 ? 'h2' : 'h3'} class="showcase-card__title">
+              {item.title}
+            </svelte:element>
             <p>{item.description}</p>
             {#if item.scope}
               <p class="showcase-card__scope"><strong>担当範囲</strong>{item.scope}</p>
@@ -126,6 +147,11 @@
     transition: transform 0.22s ease;
   }
 
+  .showcase-card__image--contain {
+    object-fit: contain;
+    object-position: center;
+  }
+
   .showcase-card:hover img {
     transform: scale(1.02);
   }
@@ -136,7 +162,7 @@
     padding: clamp(20px, 2.6vw, 26px);
   }
 
-  h3 {
+  .showcase-card__title {
     font-family: var(--font-heading);
     font-size: clamp(1.35rem, 2vw, 1.75rem);
     line-height: 1.2;

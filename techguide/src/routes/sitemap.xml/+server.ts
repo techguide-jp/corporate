@@ -10,6 +10,7 @@ export const prerender = true;
 const sitemapEntries = [
   { path: pageSeo.home.path, changefreq: 'weekly', priority: '1.0' },
   { path: pageSeo.services.path, changefreq: 'weekly', priority: '0.8' },
+  { path: pageSeo.products.path, changefreq: 'weekly', priority: '0.8' },
   ...chigasakiSitemapEntries,
   { path: pageSeo.articles.path, changefreq: 'weekly', priority: '0.7' },
   { path: pageSeo.news.path, changefreq: 'weekly', priority: '0.7' },
