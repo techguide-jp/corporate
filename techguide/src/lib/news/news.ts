@@ -12,6 +12,39 @@ const academyInterviewIntro =
 
 export const newsItems: readonly NewsItem[] = [
   {
+    slug: 'email-check-release',
+    title: 'メールアドレス検証ツール「email-check」をリリースしました',
+    description:
+      'メールを送る前に、アドレスの入力形式やドメインの受信設定を無料で確認できます。登録・申込フォーム向けの検証APIも用意しました。',
+    category: 'product',
+    status: 'published',
+    publishedAt: '2026-11-29',
+    lead: '確認メールが届かないとき、アドレスの打ち間違いや受信設定が原因かを調べるのは手間がかかります。メールを送る前に受信先をチェックできるよう、email-checkを公開しました。',
+    sections: [
+      {
+        title: 'ブラウザでアドレスを確認',
+        paragraphs: [
+          'メールアドレスを入力すると、形式とドメインのメール受信設定を無料で確認できます。受信サーバーが照会に対応している場合は、指定した宛先を受け付けるかも確認できます。',
+          '実際にメールが届くかを確かめるには、確認メールをご利用ください。',
+        ],
+      },
+      {
+        title: '登録・申込フォームに組み込める検証API',
+        paragraphs: [
+          'フォームに入力されたアドレスを事前に検証し、入力ミスが疑われるときに利用者へその場で見直しを促すことができます。開発者ページでは、単件・一括検証の使い方と導入の相談窓口をご案内しています。',
+        ],
+      },
+    ],
+    links: [
+      { label: 'email-checkを使う', href: 'https://email-check.techguide.jp/', tone: 'warm' },
+      {
+        label: '開発者向けAPIを見る',
+        href: 'https://email-check.techguide.jp/developers',
+        tone: 'light',
+      },
+    ],
+  },
+  {
     slug: 'academy-meikan-interview',
     title: '「北原孝彦アカデミー名鑑」に掲載されました',
     description: academyInterviewIntro,
