@@ -68,6 +68,14 @@ export type ArticleContentBlock =
       text: string;
     }
   | {
+      type: 'figure';
+      src: string;
+      alt: string;
+      width: number;
+      height: number;
+      caption: string;
+    }
+  | {
       type: 'cta';
       cta: ArticleCta;
     };
@@ -85,6 +93,7 @@ export interface ArticleThumbnail {
   src: string;
   alt: string;
   layout?: 'background' | 'standalone';
+  placement?: 'after-intro';
 }
 
 export interface Article {

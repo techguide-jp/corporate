@@ -94,6 +94,9 @@
             {#if item.scope}
               <p class="showcase-card__scope"><strong>担当範囲</strong>{item.scope}</p>
             {/if}
+            {#if item.secondaryLink}
+              {@render textLink(item.secondaryLink.href, item.secondaryLink.label)}
+            {/if}
             {@render textLink(item.href, item.ctaLabel, item.title)}
           </div>
         </article>

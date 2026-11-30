@@ -73,6 +73,7 @@ export interface ShowcaseItem {
   imageFit?: 'cover' | 'contain';
   href: string;
   ctaLabel: string;
+  secondaryLink?: Pick<ActionLink, 'label' | 'href'>;
 }
 
 export interface ServiceVisual {

@@ -10,6 +10,10 @@ export const publicWorks = {
     image: '/images/showcase/academy-fes-2026-hero.webp',
     href: 'https://fes.kitaharatakahiko-academy.com/',
     ctaLabel: '公開サイトを見る',
+    secondaryLink: {
+      href: '/articles/academy-fes-venue-guide/',
+      label: '制作事例を読む',
+    },
   },
   aromine: {
     title: 'AROMINE',

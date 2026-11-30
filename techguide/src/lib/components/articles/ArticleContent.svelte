@@ -32,6 +32,18 @@
       </ul>
     {:else if block.type === 'quote'}
       <blockquote>{block.text}</blockquote>
+    {:else if block.type === 'figure'}
+      <figure>
+        <img
+          src={block.src}
+          alt={block.alt}
+          width={block.width}
+          height={block.height}
+          loading="lazy"
+          decoding="async"
+        />
+        <figcaption>{block.caption}</figcaption>
+      </figure>
     {:else if block.type === 'cta'}
       <ArticleCta cta={block.cta} slug={article.slug} category={article.category} />
     {/if}
@@ -79,6 +91,28 @@
 
   li::marker {
     color: var(--color-primary-deep);
+  }
+
+  figure {
+    display: grid;
+    justify-items: start;
+    gap: 9px;
+    min-width: 0;
+    margin: 2px 0;
+  }
+
+  figure img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    border: 1px solid var(--color-line);
+    border-radius: 8px;
+  }
+
+  figcaption {
+    color: var(--color-ink-soft);
+    font-size: 0.88rem;
+    line-height: 1.6;
   }
 
   blockquote {
