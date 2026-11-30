@@ -22,7 +22,11 @@ function getCurrentPublicationDate(date = new Date()) {
 }
 
 function isPublishedArticle(article: Article, currentDate = getCurrentPublicationDate()) {
-  return article.status === 'published' && article.publishedAt <= currentDate;
+  return (
+    article.status === 'published' &&
+    article.publishedAt !== '' &&
+    article.publishedAt <= currentDate
+  );
 }
 
 function compareByPublishedAtDesc(a: Article, b: Article) {

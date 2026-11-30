@@ -20,6 +20,7 @@
 
   let { data }: PageProps = $props();
   const article = $derived(data.article);
+  const isDraft = $derived(article.status === 'draft');
   const articlePath = $derived(`/articles/${article.slug}/`);
   const categoryLabel = $derived(getArticleCategoryLabel(article.category));
   const articleStructuredData = $derived(
@@ -46,7 +47,7 @@
   );
 
   $effect(() => {
-    if (!browser) {
+    if (!browser || isDraft) {
       return;
     }
 
@@ -65,10 +66,17 @@
   image={article.seo.ogImage}
   imageAlt={article.seo.imageAlt}
   type="article"
-  jsonLd={articleStructuredData}
+  noindex={isDraft}
+  jsonLd={isDraft ? [] : articleStructuredData}
 />
 
 <Header items={navItems} />
+
+{#snippet standaloneCover()}
+  {#if article.thumbnail}
+    <img class="article-detail__cover" src={article.thumbnail.src} alt={article.thumbnail.alt} />
+  {/if}
+{/snippet}
 
 <main>
   <article class="article-detail">
@@ -79,7 +87,11 @@
           <div class="article-detail__hero-overlay">
             <div class="article-detail__meta article-detail__meta--overlay">
               <CategoryBadge category={article.category} variant="overlay" />
-              <time datetime={article.publishedAt}>{article.publishedAt}</time>
+              {#if isDraft}
+                <span>下書き</span>
+              {:else}
+                <time datetime={article.publishedAt}>{article.publishedAt}</time>
+              {/if}
               {#if article.readingTimeMinutes}
                 <span>{article.readingTimeMinutes}分</span>
               {/if}
@@ -97,19 +109,19 @@
         </header>
       {:else}
         <header class="article-detail__header">
-          {#if article.thumbnail}
-            <img
-              class="article-detail__cover"
-              src={article.thumbnail.src}
-              alt={article.thumbnail.alt}
-            />
+          {#if article.thumbnail?.placement !== 'after-intro'}
+            {@render standaloneCover()}
           {/if}
           <div class="article-detail__meta">
             <CategoryBadge category={article.category} />
             {#if !article.thumbnail}
               <span>{categoryLabel}</span>
             {/if}
-            <time datetime={article.publishedAt}>{article.publishedAt}</time>
+            {#if isDraft}
+              <span>下書き</span>
+            {:else}
+              <time datetime={article.publishedAt}>{article.publishedAt}</time>
+            {/if}
             {#if article.readingTimeMinutes}
               <span>{article.readingTimeMinutes}分</span>
             {/if}
@@ -123,6 +135,10 @@
               <span>{tag}</span>
             {/each}
           </div>
+
+          {#if article.thumbnail?.placement === 'after-intro'}
+            {@render standaloneCover()}
+          {/if}
         </header>
       {/if}
 
