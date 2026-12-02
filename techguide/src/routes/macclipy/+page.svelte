@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { asset, resolve } from '$app/paths';
+  import { asset, resolve } from '$lib/utils/paths';
   import { trackEvent } from '$lib/analytics';
   import Footer from '$lib/components/layout/Footer.svelte';
   import Header from '$lib/components/layout/Header.svelte';

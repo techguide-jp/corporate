@@ -1,7 +1,7 @@
 <script lang="ts">
-  import { asset, resolve } from '$app/paths';
+  import { asset, resolve } from '$lib/utils/paths';
   import { trackEvent } from '$lib/analytics';
-  import { getResolveArgs } from '$lib/utils/paths';
+
   import SeoHead from '$lib/components/seo/SeoHead.svelte';
   import Footer from '$lib/components/layout/Footer.svelte';
   import Header from '$lib/components/layout/Header.svelte';
@@ -128,9 +128,7 @@
                 <p class="service-detail__summary">{detail.summary}</p>
                 <a
                   href={resolve(
-                    ...getResolveArgs(
-                      `/contact/?category=${inquiryCategories[detail.id] ?? 'other'}#contact-form`,
-                    ),
+                    `/contact/?category=${inquiryCategories[detail.id] ?? 'other'}#contact-form`,
                   )}
                   onclick={() =>
                     trackEvent('service_cta_click', {

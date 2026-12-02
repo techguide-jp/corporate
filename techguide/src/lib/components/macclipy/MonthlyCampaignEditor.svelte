@@ -1,6 +1,6 @@
 <script lang="ts">
   import { enhance } from '$app/forms';
-  import { resolve } from '$app/paths';
+  import { resolve } from '$lib/utils/paths';
   import { untrack } from 'svelte';
   import {
     publicCampaign,

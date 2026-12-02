@@ -1,6 +1,6 @@
 import type { SurveyResponse } from '../../macclipy/monthly';
 import { sendSurveySlackNotification } from './monthlySurveySlack';
-import { dev } from '$app/environment';
+import { dev } from '$app/env';
 import { getServerEnv } from '../env';
 import { requireMonthlySecret } from './monthlyConfiguration';
 import { createS3Repository, type MonthlyRepository } from './monthlyRepository';

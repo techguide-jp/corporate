@@ -1,10 +1,10 @@
 <script lang="ts">
-  import { resolve } from '$app/paths';
+  import { resolve } from '$lib/utils/paths';
   import { page } from '$app/state';
   import { trackEvent } from '$lib/analytics';
   import { chigasakiHubLink } from '$lib/local-seo/chigasaki/shared';
   import type { NavItem } from '$lib/types/content';
-  import { getResolveArgs, isNavigationItemActive } from '$lib/utils/paths';
+  import { isNavigationItemActive } from '$lib/utils/paths';
 
   interface Props {
     companyName: string;
@@ -71,7 +71,7 @@
             {#each group.links as item (item.href)}
               <a
                 class:footer__link--active={isActive(item.href)}
-                href={resolve(...getResolveArgs(item.href))}
+                href={resolve(item.href)}
                 onclick={() => trackRegionalLink(item.href)}
                 >{item.href === '/#company' ? '会社概要' : item.label}</a
               >

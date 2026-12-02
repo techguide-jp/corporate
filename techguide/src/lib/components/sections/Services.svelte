@@ -1,9 +1,8 @@
 <script lang="ts">
-  import { asset, resolve } from '$app/paths';
+  import { asset, resolve } from '$lib/utils/paths';
   import { trackEvent } from '$lib/analytics';
   import type { ServiceItem } from '$lib/types/content';
   import SectionHeading from '$lib/components/ui/SectionHeading.svelte';
-  import { getResolveArgs } from '$lib/utils/paths';
 
   interface Props {
     items: ServiceItem[];
@@ -24,7 +23,7 @@
         {@const titleParts = item.title.split('・')}
         <a
           class="service"
-          href={resolve(...getResolveArgs(item.href))}
+          href={resolve(item.href)}
           onclick={() =>
             trackEvent('service_cta_click', { service_id: item.kind, placement: 'home_services' })}
           aria-label={`${item.title} の詳細を見る`}

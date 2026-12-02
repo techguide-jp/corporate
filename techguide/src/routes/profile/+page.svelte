@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { asset, resolve } from '$app/paths';
+  import { asset, resolve } from '$lib/utils/paths';
   import { trackEvent } from '$lib/analytics';
   import Footer from '$lib/components/layout/Footer.svelte';
   import Header from '$lib/components/layout/Header.svelte';
@@ -15,7 +15,7 @@
   } from '$lib/data/site';
   import { buildBreadcrumbJsonLd, buildWebPageJsonLd, serializeJsonLd } from '$lib/seo';
   import type { ProfileEventItem, ShowcaseItem } from '$lib/types/content';
-  import { getResolveArgs, isInternalHref } from '$lib/utils/paths';
+  import { isInternalHref } from '$lib/utils/paths';
   import type { PageProps } from './$types';
 
   let { data }: PageProps = $props();
@@ -113,7 +113,7 @@
     {#each items as item (item.href)}
       {@const href = item.href}
       {#if isInternalHref(href)}
-        <a class="work-card" href={resolve(...getResolveArgs(href))}>
+        <a class="work-card" href={resolve(href)}>
           {@render workCardContent(item)}
         </a>
       {:else}
@@ -147,7 +147,7 @@
             </p>
           {/if}
           {#if href && isInternalHref(href)}
-            <a class="text-link" href={resolve(...getResolveArgs(href))}>紹介ページを見る</a>
+            <a class="text-link" href={resolve(href)}>紹介ページを見る</a>
           {:else if href}
             <a
               class="text-link"
@@ -208,7 +208,7 @@
               <h4>{item.title}</h4>
               <p>{item.description}</p>
               {#if isInternalHref(href)}
-                <a class="text-link" href={resolve(...getResolveArgs(href))}>{label}</a>
+                <a class="text-link" href={resolve(href)}>{label}</a>
               {:else}
                 <a
                   class="text-link"

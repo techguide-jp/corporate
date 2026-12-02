@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { asset } from '$app/paths';
+  import { asset } from '$lib/utils/paths';
   import ActionButton from '$lib/components/ui/ActionButton.svelte';
   import type {
     LocalSeoProblemSection,

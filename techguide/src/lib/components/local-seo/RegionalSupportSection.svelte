@@ -1,8 +1,7 @@
 <script lang="ts">
-  import { asset, resolve } from '$app/paths';
+  import { asset, resolve } from '$lib/utils/paths';
   import { trackEvent } from '$lib/analytics';
   import { chigasakiHubLink, chigasakiServiceLinks } from '$lib/local-seo/chigasaki/shared';
-  import { getResolveArgs } from '$lib/utils/paths';
 
   let { placement }: { placement: 'home' | 'services' } = $props();
 
@@ -30,14 +29,12 @@
       </p>
       <nav class="regional-support__tags" aria-label="茅ヶ崎のサービス">
         {#each chigasakiServiceLinks as item (item.href)}
-          <a href={resolve(...getResolveArgs(item.href))} onclick={() => trackLink(item.href)}
-            >{item.ctaLabel}</a
-          >
+          <a href={resolve(item.href)} onclick={() => trackLink(item.href)}>{item.ctaLabel}</a>
         {/each}
       </nav>
       <a
         class="regional-support__link"
-        href={resolve(...getResolveArgs(chigasakiHubLink.href))}
+        href={resolve(chigasakiHubLink.href)}
         onclick={() => trackLink(chigasakiHubLink.href)}
       >
         茅ヶ崎エリア向け支援を見る

@@ -120,7 +120,7 @@ legacy の [../events/index.html](../events/index.html) は rollback や参照�
 ### 現状
 
 - 本番公開は AWS Amplify Hosting です
-- SvelteKit 側の adapter は [svelte.config.js](./svelte.config.js) で `amplify-adapter` を使っています
+- SvelteKit 側の adapter は [vite.config.ts](./vite.config.ts) で `amplify-adapter` を使っています
 - ルートの [src/routes/+layout.ts](./src/routes/+layout.ts) で `prerender = true` と `trailingSlash = 'always'` を固定し、`/contact` はフォーム action のため `prerender = false` にしています
 - repo root の [../amplify.yml](../amplify.yml) と [../.npmrc](../.npmrc) を使って Amplify Hosting の monorepo build を構成しています
 - GitHub Actions は [../.github/workflows/techguide-quality.yml](../.github/workflows/techguide-quality.yml) で `pnpm validate` を実行します

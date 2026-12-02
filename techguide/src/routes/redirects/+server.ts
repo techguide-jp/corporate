@@ -9,7 +9,10 @@ const eventRedirectDestinations: Readonly<Record<string, string>> = {
 
 export const GET: RequestHandler = ({ url }) => {
   const eventKeyword = url.searchParams.get('event');
-  const destination = eventKeyword ? eventRedirectDestinations[eventKeyword] : undefined;
+  const destination =
+    eventKeyword && Object.hasOwn(eventRedirectDestinations, eventKeyword)
+      ? eventRedirectDestinations[eventKeyword]
+      : undefined;
 
-  redirect(302, destination ?? '/');
+  redirect(302, destination ?? '/', { external: ['https://forms.gle'] });
 };

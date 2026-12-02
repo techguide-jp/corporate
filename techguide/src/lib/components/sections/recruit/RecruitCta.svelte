@@ -1,7 +1,7 @@
 <script lang="ts">
-  import { resolve } from '$app/paths';
+  import { resolve } from '$lib/utils/paths';
   import { trackEvent } from '$lib/analytics';
-  import { getResolveArgs, type InternalHref } from '$lib/utils/paths';
+  import { type InternalHref } from '$lib/utils/paths';
 
   interface Props {
     title: string;
@@ -21,7 +21,7 @@
   <div class="container cta">
     <h2>{title}</h2>
     <p>{description}</p>
-    <a href={resolve(...getResolveArgs(href))} onclick={onClick}>{buttonLabel}</a>
+    <a href={resolve(href)} onclick={onClick}>{buttonLabel}</a>
   </div>
 </section>
 

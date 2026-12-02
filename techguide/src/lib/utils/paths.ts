@@ -1,13 +1,15 @@
-import type { resolve } from '$app/paths';
-import type { PathnameWithSearchOrHash, RouteIdWithSearchOrHash } from '$app/types';
+import { asset as kitAsset, resolve as kitResolve } from '$app/paths';
+import type { AssetPath, PathnameWithSearchOrHash, RouteIdWithSearchOrHash } from '$app/types';
 
-export type InternalHref = PathnameWithSearchOrHash | RouteIdWithSearchOrHash;
+export type InternalHref = `/${PathnameWithSearchOrHash}` | RouteIdWithSearchOrHash;
 
-type ResolveArgs = Parameters<typeof resolve>;
+// Content stores canonical absolute URLs, including their trailing slashes and query strings.
+export function resolve(href: InternalHref) {
+  return kitResolve(...([href.slice(1)] as Parameters<typeof kitResolve>));
+}
 
-export function getResolveArgs(href: InternalHref): ResolveArgs {
-  // resolve() uses conditional rest tuples, so wrapping the tuple keeps union hrefs type-safe.
-  return [href] as ResolveArgs;
+export function asset(path: string) {
+  return kitAsset(path.replace(/^\//, '') as AssetPath);
 }
 
 export function isInternalHref(href: string): href is InternalHref {

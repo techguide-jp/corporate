@@ -1,5 +1,5 @@
-import { dev } from '$app/environment';
-import { PUBLIC_GA_MEASUREMENT_ID } from '$env/static/public';
+import { dev } from '$app/env';
+import { PUBLIC_GA_MEASUREMENT_ID } from '$app/env/public';
 import { analyticsPagePath, sanitizeAnalyticsUrl } from './privacy';
 import { getBrowserAttribution } from './visit';
 

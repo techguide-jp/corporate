@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { browser } from '$app/environment';
+  import { browser } from '$app/env';
   import { trackEvent } from '$lib/analytics';
   import { getArticleCategoryLabel } from '$lib/articles/categories';
   import ArticleContent from '$lib/components/articles/ArticleContent.svelte';

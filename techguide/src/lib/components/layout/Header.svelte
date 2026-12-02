@@ -1,9 +1,9 @@
 <script lang="ts">
-  import { resolve } from '$app/paths';
+  import { resolve } from '$lib/utils/paths';
   import { page } from '$app/state';
   import { untrack } from 'svelte';
   import type { NavItem } from '$lib/types/content';
-  import { getResolveArgs, isNavigationItemActive } from '$lib/utils/paths';
+  import { isNavigationItemActive } from '$lib/utils/paths';
 
   interface Props {
     items: NavItem[];
@@ -72,7 +72,7 @@
           <li>
             <a
               class:nav__link--active={isActive(item.href)}
-              href={resolve(...getResolveArgs(item.href))}
+              href={resolve(item.href)}
               aria-current={isActive(item.href) ? ariaCurrentValue(item.href) : undefined}
               onclick={closeMenu}
             >

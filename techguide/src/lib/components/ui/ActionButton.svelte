@@ -1,8 +1,8 @@
 <script lang="ts">
-  import { resolve } from '$app/paths';
+  import { resolve } from '$lib/utils/paths';
   import { trackEvent } from '$lib/analytics';
   import type { AnalyticsMetadata } from '$lib/analytics';
-  import { getResolveArgs, isInternalHref } from '$lib/utils/paths';
+  import { isInternalHref } from '$lib/utils/paths';
 
   interface Props {
     href: string;
@@ -26,7 +26,7 @@
 {#if isInternalHref(href)}
   <a
     class={`action-button action-button--${tone} action-button--${size}`}
-    href={resolve(...getResolveArgs(href))}
+    href={resolve(href)}
     onclick={handleClick}
   >
     {label}

@@ -1,8 +1,8 @@
 <script lang="ts">
-  import { resolve } from '$app/paths';
+  import { resolve } from '$lib/utils/paths';
   import { trackEvent } from '$lib/analytics';
   import type { ArticleCta as ArticleCtaType, ArticleCategory } from '$lib/articles/types';
-  import { getResolveArgs, isInternalHref } from '$lib/utils/paths';
+  import { isInternalHref } from '$lib/utils/paths';
 
   interface Props {
     cta: ArticleCtaType;
@@ -43,7 +43,7 @@
   {#if isInternalHref(ctaHref)}
     <a
       class={`article-cta__button article-cta__button--${cta.tone ?? 'warm'}`}
-      href={resolve(...getResolveArgs(ctaHref))}
+      href={resolve(ctaHref)}
       onclick={handleClick}
     >
       {cta.label}

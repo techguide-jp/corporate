@@ -30,4 +30,5 @@ await test('redirects a known legacy event to its destination', () => {
 await test('redirects missing and unknown events to the home page', () => {
   assertRedirect('https://techguide.jp/redirects', '/');
   assertRedirect('https://techguide.jp/redirects?event=unknown', '/');
+  assertRedirect('https://techguide.jp/redirects?event=constructor', '/');
 });

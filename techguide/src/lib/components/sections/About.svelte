@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { asset } from '$app/paths';
+  import { asset } from '$lib/utils/paths';
   import SectionHeading from '$lib/components/ui/SectionHeading.svelte';
   import AboutPrinciples from '$lib/components/sections/AboutPrinciples.svelte';
   import type { StoryContent } from '$lib/types/content';

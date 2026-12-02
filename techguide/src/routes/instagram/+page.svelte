@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { asset, resolve } from '$app/paths';
+  import { asset, resolve } from '$lib/utils/paths';
   import { trackEvent, type AnalyticsMetadata } from '$lib/analytics';
   import SeoHead from '$lib/components/seo/SeoHead.svelte';
   import { companyProfile, instagramProfileUrl, pageSeo, profilePageContent } from '$lib/data/site';

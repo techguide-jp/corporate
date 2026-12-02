@@ -1,6 +1,6 @@
 <script lang="ts">
-  import { browser } from '$app/environment';
-  import { enhance } from '$app/forms';
+  import { browser } from '$app/env';
+  import { enhance, type SubmitFunction } from '$app/forms';
   import { beforeNavigate } from '$app/navigation';
   import { trackEvent } from '$lib/analytics';
   import { getBrowserAttribution } from '$lib/analytics/visit';
@@ -39,7 +39,6 @@
   import { buildBreadcrumbJsonLd, buildWebPageJsonLd, serializeJsonLd } from '$lib/seo';
   import { companyProfile, contactPageContent, navItems, pageSeo } from '$lib/data/site';
   import { onMount, tick } from 'svelte';
-  import type { SubmitFunction } from '@sveltejs/kit';
   import { findMotenjiTopic, MOTENJI_CONTACT_PATH, MOTENJI_TOPICS } from '$lib/contact/motenji';
   import type { loadContactPage } from '$lib/server/contact/page';
   import type { submitContactForm } from '$lib/server/contact/submit';
