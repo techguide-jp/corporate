@@ -1,4 +1,4 @@
-import { dev } from '$app/environment';
+import { dev } from '$app/env';
 import { fail, redirect } from '@sveltejs/kit';
 import { ADMIN_COOKIE, ADMIN_PATH } from '$lib/server/macclipy/monthlyAdmin';
 import {

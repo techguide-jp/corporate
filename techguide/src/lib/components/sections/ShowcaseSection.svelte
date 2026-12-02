@@ -1,9 +1,9 @@
 <script lang="ts">
-  import { asset, resolve } from '$app/paths';
+  import { asset, resolve } from '$lib/utils/paths';
   import { trackEvent } from '$lib/analytics';
   import SectionHeading from '$lib/components/ui/SectionHeading.svelte';
   import type { ActionLink, ShowcaseItem } from '$lib/types/content';
-  import { getResolveArgs, isInternalHref } from '$lib/utils/paths';
+  import { isInternalHref } from '$lib/utils/paths';
 
   interface Props {
     id: string;
@@ -36,7 +36,7 @@
 
 {#snippet textLink(href: string, label: string, trackingLabel = label)}
   {#if isInternalHref(href)}
-    <a class="showcase__text-link" href={resolve(...getResolveArgs(href))}>{label}</a>
+    <a class="showcase__text-link" href={resolve(href)}>{label}</a>
   {:else}
     <a
       class="showcase__text-link showcase__text-link--external"
@@ -58,7 +58,7 @@
           {#if isInternalHref(item.href)}
             <a
               class="showcase-card__image-link"
-              href={resolve(...getResolveArgs(item.href))}
+              href={resolve(item.href)}
               aria-label={`${item.title} を開く`}
             >
               <img

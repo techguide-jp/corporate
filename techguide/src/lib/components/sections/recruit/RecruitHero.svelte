@@ -1,7 +1,7 @@
 <script lang="ts">
-  import { resolve } from '$app/paths';
+  import { resolve } from '$lib/utils/paths';
   import { trackEvent } from '$lib/analytics';
-  import { getResolveArgs, type InternalHref } from '$lib/utils/paths';
+  import { type InternalHref } from '$lib/utils/paths';
 
   interface Props {
     lead: string;
@@ -25,11 +25,7 @@
       <p class="recruit-hero__lead">{lead}</p>
       <h1>{title}</h1>
       <p class="recruit-hero__description">{description}</p>
-      <a
-        class="recruit-hero__button"
-        href={resolve(...getResolveArgs(ctaHref))}
-        onclick={onCtaClick}
-      >
+      <a class="recruit-hero__button" href={resolve(ctaHref)} onclick={onCtaClick}>
         {ctaLabel}
       </a>
     </div>

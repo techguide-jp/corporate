@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { asset, resolve } from '$app/paths';
+  import { asset, resolve } from '$lib/utils/paths';
   import { trackEvent } from '$lib/analytics';
   import Footer from '$lib/components/layout/Footer.svelte';
   import Header from '$lib/components/layout/Header.svelte';
@@ -18,7 +18,7 @@
     serializeJsonLd,
   } from '$lib/seo';
   import { buildServiceJsonLd } from '$lib/seo/service';
-  import { getResolveArgs } from '$lib/utils/paths';
+
   import '$lib/local-seo/local-seo.css';
 
   interface Props {
@@ -163,7 +163,7 @@
           {#each content.primaryLinks.items as item (item.href)}
             <a
               class="local-link-card"
-              href={resolve(...getResolveArgs(item.href))}
+              href={resolve(item.href)}
               onclick={() => trackRegionalLink(item.href, 'local_primary')}
             >
               <img
@@ -266,7 +266,7 @@
           {#each content.relatedLinks.items as item (item.href)}
             <a
               class="local-link-card local-link-card--compact"
-              href={resolve(...getResolveArgs(item.href))}
+              href={resolve(item.href)}
               onclick={() => trackRegionalLink(item.href, 'local_related')}
             >
               <img

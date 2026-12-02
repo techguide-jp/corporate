@@ -1,4 +1,4 @@
-import { PUBLIC_TURNSTILE_SITE_KEY } from '$env/static/public';
+import { PUBLIC_TURNSTILE_SITE_KEY } from '$app/env/public';
 import { fail, type RequestEvent } from '@sveltejs/kit';
 import { createContactFormValuesFromSearchParams } from '$lib/contact/form';
 import { MOTENJI_CATEGORY_ID } from '$lib/contact/motenji';

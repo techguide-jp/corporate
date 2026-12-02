@@ -1,4 +1,4 @@
-import { dev } from '$app/environment';
+import { dev } from '$app/env';
 import { error, redirect, type Cookies } from '@sveltejs/kit';
 import { monthlyConfigurationMessage } from './monthlyConfiguration';
 import { adminPassword, feedbackSecret } from './monthlyRuntime';

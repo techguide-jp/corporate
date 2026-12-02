@@ -1,9 +1,9 @@
 <script lang="ts">
-  import { asset, resolve } from '$app/paths';
+  import { asset, resolve } from '$lib/utils/paths';
   import { getNewsCategoryLabel } from '$lib/news/categories';
   import { formatNewsDate } from '$lib/news/get-news';
   import type { NewsItem } from '$lib/news/types';
-  import { getResolveArgs, type InternalHref } from '$lib/utils/paths';
+  import { type InternalHref } from '$lib/utils/paths';
 
   interface Props {
     items: readonly NewsItem[];
@@ -23,10 +23,7 @@
       variant === 'default' && item.showDetailImageInList ? item.detailImage : undefined}
     {@const image = detailImage ?? item.image}
     <article class="news-list__item">
-      <a
-        class:news-list__link--without-image={!image}
-        href={resolve(...getResolveArgs(getNewsHref(item.slug)))}
-      >
+      <a class:news-list__link--without-image={!image} href={resolve(getNewsHref(item.slug))}>
         {#if image}
           <div
             class="news-list__image"

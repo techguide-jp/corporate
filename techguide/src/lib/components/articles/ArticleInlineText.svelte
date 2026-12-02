@@ -1,8 +1,8 @@
 <script lang="ts">
-  import { resolve } from '$app/paths';
+  import { resolve } from '$lib/utils/paths';
   import { trackEvent } from '$lib/analytics';
   import type { ArticleCategory, ArticleTextContent, ArticleTextLink } from '$lib/articles/types';
-  import { getResolveArgs, isInternalHref } from '$lib/utils/paths';
+  import { isInternalHref } from '$lib/utils/paths';
 
   interface Props {
     content: ArticleTextContent;
@@ -15,7 +15,7 @@
 
   function getHref(link: ArticleTextLink) {
     if (isInternalHref(link.href)) {
-      return resolve(...getResolveArgs(link.href));
+      return resolve(link.href);
     }
 
     return new URL(link.href).href;

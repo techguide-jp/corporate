@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { resolve } from '$app/paths';
+  import { resolve } from '$lib/utils/paths';
   import NewsList from '$lib/components/news/NewsList.svelte';
   import type { NewsItem } from '$lib/news/types';
 

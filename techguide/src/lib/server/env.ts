@@ -1,9 +1,5 @@
-import { env as privateEnv } from '$env/dynamic/private';
-import {
-  CONTACT_TO_EMAIL as STATIC_CONTACT_TO_EMAIL,
-  RESEND_FROM_EMAIL as STATIC_RESEND_FROM_EMAIL,
-  RESEND_FROM_NAME as STATIC_RESEND_FROM_NAME,
-} from '$env/static/private';
+import * as privateEnv from '$app/env/private';
+import { CONTACT_TO_EMAIL, RESEND_FROM_EMAIL, RESEND_FROM_NAME } from '$app/env/private';
 import { GetParameterCommand, SSMClient } from '@aws-sdk/client-ssm';
 
 const DEFAULT_AMPLIFY_APP_ID = 'd1ei4wu36fr0u9';
@@ -19,9 +15,9 @@ const SSM_SECRET_NAMES = new Set([
   'TURNSTILE_SECRET_KEY',
 ]);
 const BUILD_TIME_SERVER_ENV: Record<string, string | undefined> = {
-  CONTACT_TO_EMAIL: STATIC_CONTACT_TO_EMAIL,
-  RESEND_FROM_EMAIL: STATIC_RESEND_FROM_EMAIL,
-  RESEND_FROM_NAME: STATIC_RESEND_FROM_NAME,
+  CONTACT_TO_EMAIL: CONTACT_TO_EMAIL,
+  RESEND_FROM_EMAIL: RESEND_FROM_EMAIL,
+  RESEND_FROM_NAME: RESEND_FROM_NAME,
 };
 
 let cachedSsmClient: SSMClient | undefined;
@@ -33,7 +29,7 @@ function getConfiguredEnv(name: string): string | undefined {
     return processValue;
   }
 
-  const dynamicValue = privateEnv[name];
+  const dynamicValue = (privateEnv as Record<string, string | undefined>)[name];
   if (dynamicValue) {
     return dynamicValue;
   }

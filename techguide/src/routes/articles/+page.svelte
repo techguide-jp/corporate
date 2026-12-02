@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { browser } from '$app/environment';
+  import { browser } from '$app/env';
   import { trackEvent } from '$lib/analytics';
   import { articleCategories } from '$lib/articles/categories';
   import { getPublishedArticles } from '$lib/articles/get-article';

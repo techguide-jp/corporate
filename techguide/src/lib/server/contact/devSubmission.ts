@@ -1,4 +1,4 @@
-import { dev } from '$app/environment';
+import { dev } from '$app/env';
 import { getServerEnv } from '$lib/server/env';
 
 export async function shouldMockContactSubmission(): Promise<boolean> {
