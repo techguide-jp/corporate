@@ -16,6 +16,7 @@ export type ArticleCtaTarget =
   | 'ready-mock'
   | 'ready-mock-article'
   | 'internal-article'
+  | 'email-check'
   | 'external-case';
 
 export type ArticleCtaPlacement = 'inline' | 'bottom' | 'related';

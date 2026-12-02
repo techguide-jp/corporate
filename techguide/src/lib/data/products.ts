@@ -58,7 +58,7 @@ export const productItems: ShowcaseItem[] = [
     image: '/images/news/email-check-initial-screen.webp',
     imageFit: 'contain',
     href: 'https://email-check.techguide.jp/',
-    ctaLabel: 'メールアドレスをチェックする',
+    ctaLabel: 'メールアドレスの存在を確認する',
   },
   {
     title: 'MacClipy',

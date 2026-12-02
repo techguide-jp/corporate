@@ -43,10 +43,19 @@ export const newsItems: readonly NewsItem[] = [
       },
     ],
     links: [
-      { label: 'email-checkを使う', href: 'https://email-check.techguide.jp/', tone: 'warm' },
+      {
+        label: 'メールアドレスの存在を確認する',
+        href: 'https://email-check.techguide.jp/',
+        tone: 'warm',
+      },
       {
         label: '開発者向けAPIを見る',
         href: 'https://email-check.techguide.jp/developers',
+        tone: 'light',
+      },
+      {
+        label: '確認メールが届かないときの調べ方',
+        href: '/articles/confirmation-email-troubleshooting/',
         tone: 'light',
       },
     ],
