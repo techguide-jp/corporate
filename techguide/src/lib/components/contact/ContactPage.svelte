@@ -19,7 +19,7 @@
   import {
     CONTACT_CATEGORY_GROUPS,
     EMAIL_VERIFICATION_API_CATEGORY_ID,
-    EMAIL_VERIFICATION_API_PRESET,
+    EMAIL_VERIFICATION_API_SUBJECT,
     getContactCategoryGroupId,
     getContactCategoryLabel,
     MACCLIPY_CATEGORY_ID,
@@ -230,13 +230,10 @@
 
   function selectCategory(category: ContactCategoryId | '') {
     if (category === selectedCategory) return;
-    for (const field of ['subject', 'message'] as const) {
-      const preset = EMAIL_VERIFICATION_API_PRESET[field];
-      if (category === EMAIL_VERIFICATION_API_CATEGORY_ID && !values[field].trim()) {
-        values[field] = preset;
-      } else if (isEmailVerificationApi && values[field] === preset) {
-        values[field] = '';
-      }
+    if (category === EMAIL_VERIFICATION_API_CATEGORY_ID && !values.subject.trim()) {
+      values.subject = EMAIL_VERIFICATION_API_SUBJECT;
+    } else if (isEmailVerificationApi && values.subject === EMAIL_VERIFICATION_API_SUBJECT) {
+      values.subject = '';
     }
     selectedCategory = category;
   }
@@ -440,21 +437,36 @@
         </div>
       {:else}
         <SectionHeading
-          title={contactPageContent.title}
-          subtitle={contactPageContent.subtitle}
+          title={isEmailVerificationApi ? EMAIL_VERIFICATION_API_SUBJECT : contactPageContent.title}
+          subtitle={isEmailVerificationApi
+            ? '使い方、判定結果、料金やご契約についてのご質問を受け付けています。'
+            : contactPageContent.subtitle}
           level={1}
         />
 
-        <p class="contact-page__lead">{contactPageContent.lead}</p>
+        {#if !isEmailVerificationApi}
+          <p class="contact-page__lead">{contactPageContent.lead}</p>
+        {/if}
         {#if !hideContactForm}
-          <a class="contact-page__form-link" href="#contact-form">相談内容を入力する</a>
+          <a class="contact-page__form-link" href="#contact-form"
+            >{isEmailVerificationApi ? 'お問い合わせ内容を入力する' : '相談内容を入力する'}</a
+          >
         {/if}
       {/if}
 
       <div class:contact-page__content--feedback={hideContactForm} class="contact-page__content">
         {#if !motenji}
           <div class="contact-page__details" hidden={hideContactForm}>
-            {#if isMacClipy}
+            {#if isEmailVerificationApi}
+              <section class="contact-page__panel">
+                <h2>法人APIのお申し込み</h2>
+                <p>
+                  <a href="https://email-check.techguide.jp/pricing#api"
+                    >メールチェックの料金ページ</a
+                  >からお申し込みいただけます。支払いを確認後、マイページでAPIキーを表示できます。
+                </p>
+              </section>
+            {:else if isMacClipy}
               <section class="contact-page__panel">
                 <h2>MacClipyについてお問い合わせいただけます</h2>
                 <p>
@@ -562,7 +574,7 @@
           />
           <div class="contact-form__header">
             <h2>{motenji ? '相談内容を選ぶ' : contactPageContent.formTitle}</h2>
-            {#if !motenji}
+            {#if !motenji && !isEmailVerificationApi}
               <p>{contactPageContent.formDescription}</p>
             {/if}
           </div>
@@ -778,7 +790,7 @@
                 ></textarea>
                 <em id="message-help">
                   {isEmailVerificationApi
-                    ? '分かる範囲でご記入ください。項目は自由に編集できます。'
+                    ? '使い方、判定結果、お支払いなど、確認したいことを自由にお書きください。'
                     : isMacClipy
                       ? '不具合の場合は、macOS・MacClipyのバージョンと再現手順を分かる範囲でご記入ください。'
                       : isShusei
