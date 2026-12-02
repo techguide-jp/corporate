@@ -1,6 +1,5 @@
 import {
   EMAIL_VERIFICATION_API_CATEGORY_ID,
-  EMAIL_VERIFICATION_API_PRESET,
   getContactCategoryLabel,
   getInitialCategory,
   parsePortfolioUrls,
@@ -28,6 +27,15 @@ type ContactValidationResult =
   | { ok: false; values: ContactFormValues; fieldErrors: ContactFieldErrors; message: string };
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+// 変更前から開いているAPIフォームでも、未記入の旧テンプレートは送信しない。
+const legacyApiInquiryTemplate = [
+  '利用予定のサービス・用途：',
+  '想定する検証件数（1日あたりの目安）：',
+  '利用したい機能（単件・一括・未定）：',
+  '導入希望時期：',
+  'ご質問・補足：',
+].join('\n');
 
 function readText(formData: FormData, key: string) {
   const value = formData.get(key);
@@ -101,7 +109,7 @@ export function parseContactFormData(formData: FormData, motenji = false): Conta
   } else if (
     !hasValue(values.message) ||
     (values.category === EMAIL_VERIFICATION_API_CATEGORY_ID &&
-      values.message.replace(/\r\n?/g, '\n') === EMAIL_VERIFICATION_API_PRESET.message)
+      values.message.replace(/\r\n?/g, '\n') === legacyApiInquiryTemplate)
   ) {
     fieldErrors.message = 'お問い合わせ内容を入力してください。';
   }

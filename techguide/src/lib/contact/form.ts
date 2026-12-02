@@ -8,16 +8,7 @@ export const SHUSEI_CATEGORY_ID = 'shusei';
 export const UBM_CATEGORY_ID = 'ubm';
 export const PORTFOLIO_URL_LABEL = 'ポートフォリオ・経歴書などあなたがわかるもの（URL）';
 
-export const EMAIL_VERIFICATION_API_PRESET = {
-  subject: '導入相談',
-  message: [
-    '利用予定のサービス・用途：',
-    '想定する検証件数（1日あたりの目安）：',
-    '利用したい機能（単件・一括・未定）：',
-    '導入希望時期：',
-    'ご質問・補足：',
-  ].join('\n'),
-};
+export const EMAIL_VERIFICATION_API_SUBJECT = 'メールチェックのAPIについてのお問い合わせ';
 
 export const CONTACT_CATEGORY_GROUPS = [
   {
@@ -36,7 +27,7 @@ export const CONTACT_CATEGORY_GROUPS = [
     id: 'products',
     label: 'サービス・API',
     categories: [
-      { id: EMAIL_VERIFICATION_API_CATEGORY_ID, label: 'メールアドレス検証API' },
+      { id: EMAIL_VERIFICATION_API_CATEGORY_ID, label: 'メールチェックのAPIについて' },
       { id: MACCLIPY_CATEGORY_ID, label: 'MacClipyについて' },
     ],
   },
@@ -175,17 +166,14 @@ export function createContactFormValuesFromSearchParams(
   searchParams: URLSearchParams,
   category = getInitialCategory(searchParams.get('category')),
 ): ContactFormValues {
-  const preset =
-    category === EMAIL_VERIFICATION_API_CATEGORY_ID ? EMAIL_VERIFICATION_API_PRESET : undefined;
-
   return {
     ...createEmptyContactFormValues(category),
     subject: searchParams.has('subject')
       ? getInitialTextValue(searchParams.get('subject'), 120)
-      : (preset?.subject ?? ''),
-    message: searchParams.has('message')
-      ? getInitialTextValue(searchParams.get('message'), 2000)
-      : (preset?.message ?? ''),
+      : category === EMAIL_VERIFICATION_API_CATEGORY_ID
+        ? EMAIL_VERIFICATION_API_SUBJECT
+        : '',
+    message: getInitialTextValue(searchParams.get('message'), 2000),
     sourcePage: normalizeAttributionPage(searchParams.get('source_page')),
   };
 }

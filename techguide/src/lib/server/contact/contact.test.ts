@@ -3,7 +3,6 @@ import test from 'node:test';
 import {
   CONTACT_CATEGORIES,
   createContactFormValuesFromSearchParams,
-  EMAIL_VERIFICATION_API_PRESET,
   getContactCategoryGroupId,
 } from '../../contact/form.ts';
 import { createLeadEventTracker } from '../../contact/lead.ts';
@@ -129,13 +128,12 @@ await test('recruit and legacy partnership links select the same application cat
 
 await test('email verification API links and submissions use the dedicated product category', () => {
   const category = 'email-verification-api';
-  const label = 'メールアドレス検証API';
+  const label = 'メールチェックのAPIについて';
   const values = createContactFormValuesFromSearchParams(new URLSearchParams({ category }));
   assert.equal(values.category, category);
   assert.equal(getContactCategoryGroupId(values.category), 'products');
-  assert.equal(values.subject, '導入相談');
-  assert.equal(values.message, EMAIL_VERIFICATION_API_PRESET.message);
-  assert.match(values.message, /利用予定のサービス・用途：[\s\S]+導入希望時期：/);
+  assert.equal(values.subject, 'メールチェックのAPIについてのお問い合わせ');
+  assert.equal(values.message, '');
   const custom = createContactFormValuesFromSearchParams(
     new URLSearchParams({
       category,
@@ -165,19 +163,28 @@ await test('email verification API links and submissions use the dedicated produ
   assert.ok(!groupOnly.ok && groupOnly.fieldErrors.category);
 });
 
-await test('an API inquiry requires a message beyond the preset and keeps the edited subject', () => {
+await test('an API inquiry rejects blank or unchanged legacy messages and keeps the edited subject', () => {
   const form = makeForm();
   form.set('category', 'email-verification-api');
   form.set('subject', '利用件数についての質問');
-  form.set('message', EMAIL_VERIFICATION_API_PRESET.message.replaceAll('\n', '\r\n'));
-  const unchanged = parseContactFormData(form);
-  assert.ok(!unchanged.ok && unchanged.fieldErrors.message);
+  const legacyTemplate = [
+    '利用予定のサービス・用途：',
+    '想定する検証件数（1日あたりの目安）：',
+    '利用したい機能（単件・一括・未定）：',
+    '導入希望時期：',
+    'ご質問・補足：',
+  ].join('\r\n');
+  for (const message of ['', legacyTemplate]) {
+    form.set('message', message);
+    const unchanged = parseContactFormData(form);
+    assert.ok(!unchanged.ok && unchanged.fieldErrors.message);
+  }
 
-  form.set('message', '利用予定のサービス・用途：申込フォーム');
+  form.set('message', '判定結果の意味を確認したいです。');
   const result = parseContactFormData(form);
   if (!result.ok) throw new Error('Expected a valid API inquiry');
   assert.equal(result.submission.subject, '利用件数についての質問');
-  assert.equal(result.submission.message, '利用予定のサービス・用途：申込フォーム');
+  assert.equal(result.submission.message, '判定結果の意味を確認したいです。');
 });
 
 await test('legacy partnership submissions require application fields and preserve input for retry', () => {
