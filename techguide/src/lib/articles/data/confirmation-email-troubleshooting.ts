@@ -1,8 +1,10 @@
 import type { Article, ArticleTextLink } from '../types';
 
 const emailCheckUrl = 'https://email-check.techguide.jp/';
-const cover = '/images/articles/email-check-result-examples.webp';
-const coverAlt = 'email-checkに表示される宛先を受付、届かない可能性、確認できずの3つの結果例';
+const cover = '/images/articles/confirmation-email-troubleshooting.webp';
+const coverAlt = '確認メールが届かないときに調べる順番。宛先、送信記録、受信箱。';
+const description =
+  'フォームの確認メールが届かないときに、入力したアドレス、運営側の送信記録、受信箱の順に確認する方法を紹介します。';
 
 function emailCheckLink(text: string, path: string): ArticleTextLink {
   return {
@@ -18,95 +20,103 @@ function emailCheckLink(text: string, path: string): ArticleTextLink {
 export const confirmationEmailTroubleshootingArticle: Article = {
   slug: 'confirmation-email-troubleshooting',
   title: 'フォームの確認メールが届かないときの調べ方',
-  description:
-    '申込や会員登録の確認メールが届かないときに、入力された宛先、配信サービスのログ、受信側の設定を順に調べる方法を、TechGuideの検証例とあわせて紹介します。',
+  description,
   category: 'it-adoption',
   tags: ['メール配信', 'フォーム運用', 'イベント運営'],
   status: 'published',
   publishedAt: '2026-12-03',
-  readingTimeMinutes: 4,
+  readingTimeMinutes: 3,
   thumbnail: { src: cover, alt: coverAlt, layout: 'standalone', placement: 'after-intro' },
-  lead: '「申し込んだのに確認メールが来ません」と連絡を受けたら、まず申込番号や受付時刻を確認します。記録を手掛かりに、入力された宛先、配信サービスのログ、受信側の設定の順に調べると、どこから対応すればよいか分かります。',
+  lead: '申し込みは終わったのに、確認メールが見当たらない。まず、入力したメールアドレスを見直します。間違いがなければ、受付番号や受付時刻を運営に伝えると、メールを送った記録を探してもらえます。',
   blocks: [
     {
       type: 'heading',
       id: 'check-address',
-      text: '入力されたメールアドレスを確認する',
+      text: '入力したメールアドレスを見直す',
     },
     {
       type: 'paragraph',
-      text: '申込記録を開き、「@」の前後の綴りを申込者と確認します。ドメインの受信設定を調べるDNS照会と、受信サーバーにその宛先を伝えて応答を確認するSMTP照会では、得られる情報が違います。',
+      text: '申し込み完了画面や控えにアドレスが表示されていれば、「@」の前後に文字の抜けや打ち間違いがないか確認します。間違いがあり、自分で直せない場合は、正しいアドレスを運営に伝えて送り直してもらいましょう。',
     },
     {
       type: 'paragraph',
       text: [
-        '2026年11月27日に、TechGuideは許可を得た試験用宛先2件を照会しました。受信可能な宛先は受け付けられ、存在しない宛先には不存在を示す応答が返りました。照会時にメール本文は送っていません。',
-        emailCheckLink('このときの応答に基づく判定例を見る', '/#result-examples'),
-        '。',
+        '運営側では、メールを送らずに、相手のメールサービスが宛先を受け付けるか調べられます。TechGuideでは、メールを受け取れるアドレスと、存在しないアドレスを比べました。存在しない方を調べると、相手のメールサービスから「宛先がない」と返ってきました。ツールの画面では、',
+        emailCheckLink('結果がどう表示されるか', '/#result-examples'),
+        'を確認できます。',
       ],
     },
     {
       type: 'paragraph',
       text: [
-        '受信サーバーが照会を一時的に保留したり、未登録の宛先も一律で受け付けたりすることがあります。判定できないときは、綴りを確認し、必要に応じて本人と確認します。仕組みは',
-        emailCheckLink('メールが届く仕組み（MX・SMTP）', '/guide/mail-servers'),
+        '相手のメールサービスによっては、結果が「確認できず」になることがあります。その場合は、申し込んだ人に綴りを見直してもらいます。詳しくは',
+        emailCheckLink('メールが届く仕組み', '/guide/mail-servers'),
         'と',
-        emailCheckLink('キャッチオールと結果の読み方', '/guide/catch-all'),
-        'で解説しています。',
+        emailCheckLink('「確認できず」と表示される理由', '/guide/catch-all'),
+        'を参照してください。',
       ],
     },
     {
       type: 'heading',
       id: 'trace-delivery',
-      text: '配信ログでどこまで進んだかを調べる',
+      text: '運営側で、送信記録を探す',
     },
     {
       type: 'paragraph',
-      text: 'TicketCraftの次回案内登録の試験では、登録完了メール1通について、アプリの送信記録と配信サービスのメッセージIDを確認しました。この記録から送信が受け付けられたことが分かり、次は同じIDで配信後の状況を調べられます。試験で確認したのは送信記録までです。',
+      text: 'アドレスが合っていれば、運営側で受付番号や受付時刻をもとに、そのメールを送った記録を探します。メールの配信サービスを使っている場合は、そこで送信結果を確認できます。',
     },
     {
       type: 'list',
       items: [
         [
           { type: 'strong', text: '配信サービスに記録がない。' },
-          '申込処理のあとに送信を依頼できたか、アプリのエラーや待機中の処理を確認します。',
+          'フォームがメールを送る処理を始めたか、途中でエラーが出ていないか確認します。',
         ],
         [
-          { type: 'strong', text: '一時的に保留された。' },
-          '配信サービスの再試行状況を確認します。再送を重ねると、先に送った分も後から届く場合があります。',
+          { type: 'strong', text: 'まだ送信中。' },
+          '配信サービスが自動で送り直している場合は、その結果を待ちます。',
         ],
         [
-          { type: 'strong', text: '受信サーバーから差し戻された。' },
-          '宛先の不存在、受信拒否、容量不足など、ログにある理由を読みます。MailMagaでは、配信後の通知から差し戻しを記録し、一時的な失敗を区別しています。',
+          { type: 'strong', text: 'メールが戻ってきた。' },
+          '表示された理由を確認します。「宛先がない」なら綴りを見直し、「容量がいっぱい」なら申し込んだ人に伝えます。',
         ],
       ],
     },
     {
-      type: 'heading',
-      id: 'check-mailbox',
-      text: '受信サーバーが受け付けていたら、受信側を確認する',
+      type: 'paragraph',
+      text: 'TechGuideの「TicketCraft」は、イベントの申し込みと当日の受付を管理するサービスです。登録完了メールを送ると、配信サービスがそのメールに付けた番号を記録します。問い合わせが来たら、その番号で該当するメールの送信結果を探せます。',
     },
     {
       type: 'paragraph',
-      text: '配信ログが受信サーバーへの引き渡しを示していたら、申込者に送信元と件名を伝え、迷惑メールや振り分け先も含めて探してもらいます。会社のメールなら、組織のメール管理者が確認できる隔離フォルダーもあります。',
+      text: 'TechGuideのメルマガ配信サービス「MailMaga」では、戻ってきたメールのうち、一時的に送れなかったものを区別して記録しています。',
+    },
+    {
+      type: 'heading',
+      id: 'check-mailbox',
+      text: '送信元や件名で受信箱を探す',
+    },
+    {
+      type: 'paragraph',
+      text: '相手のメールサービスが受け付けたことを確認できたら、運営から送信元と件名を伝えます。申し込んだ人は、その情報でメールを検索し、迷惑メールや別のフォルダーも探します。会社のメールなら、社内の迷惑メール対策で保留になっていないか担当者に確認できます。',
     },
     {
       type: 'heading',
       id: 'prepare-next-time',
-      text: '次の未着に備えて、申込記録と送信記録をつなぐ',
+      text: '申し込み完了画面に、受付番号と問い合わせ先を載せる',
     },
     {
       type: 'paragraph',
       text: [
-        '申込番号から送信時刻と配信サービスのメッセージIDをたどれるようにすると、問い合わせを受けた担当者が調べやすくなります。申込時に入力の見直しも案内したい場合は、',
-        emailCheckLink('メールアドレス検証APIの仕様と導入方法', '/developers'),
-        'を参照してください。',
+        '受付番号と問い合わせ先が画面にあれば、確認メールが届かなくても申し込んだ人は運営に連絡できます。運営側も、受付番号から送信記録を探せます。入力ミスが疑われるときに、その場で見直しを促したい場合は、',
+        emailCheckLink('フォーム向けメールアドレス検証API', '/developers'),
+        'を使えます。',
       ],
     },
   ],
   primaryCta: {
     label: 'メールアドレスの存在を無料で確認する',
-    description: '形式、受信先の設定、宛先への応答を確認できます。1件ずつの確認は登録不要です。',
+    description:
+      'メールを送らずに、アドレスの綴りや、相手のメールサービスからの応答を確認できます。1件ずつ登録せずに確認できます。',
     href: emailCheckUrl,
     eventName: 'article_cta_click',
     target: 'email-check',
@@ -116,8 +126,7 @@ export const confirmationEmailTroubleshootingArticle: Article = {
   relatedSlugs: ['designing-for-maintenance-and-improvement'],
   seo: {
     title: 'フォームの確認メールが届かないときの調べ方 | TechGuide',
-    description:
-      '確認メールが届かない原因を、宛先・配信ログ・受信側の設定から切り分けます。TicketCraftで確認した送信記録と、SMTP照会の判定例も紹介します。',
+    description,
     ogImage: cover,
     imageAlt: coverAlt,
   },
