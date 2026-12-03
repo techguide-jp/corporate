@@ -54,7 +54,7 @@ export const newsItems: readonly NewsItem[] = [
         tone: 'light',
       },
       {
-        label: 'フォームの確認メールが届かないケースを減らす',
+        label: 'フォームで「確認メールが届かない」を減らす',
         href: '/articles/confirmation-email-troubleshooting/',
         tone: 'light',
       },
