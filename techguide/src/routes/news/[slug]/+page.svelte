@@ -19,6 +19,7 @@
   const item = $derived(data.item);
   const itemPath = $derived(`/news/${item.slug}/`);
   const categoryLabel = $derived(getNewsCategoryLabel(item.category));
+  // 本文とSNS共有カードが同じ画像を使うように、掲載画像を一か所で選ぶ。
   const image = $derived(item.detailImage ?? item.image);
   const imageAspectRatio = $derived(
     item.detailImage && `${item.detailImage.width} / ${item.detailImage.height}`,
@@ -52,8 +53,8 @@
   title={`${item.title} | TechGuide`}
   description={item.description}
   path={itemPath}
-  image={item.image?.src}
-  imageAlt={item.image?.alt}
+  image={image?.src}
+  imageAlt={image?.alt}
   type="article"
   jsonLd={newsStructuredData}
 />
