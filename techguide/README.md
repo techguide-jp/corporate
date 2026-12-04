@@ -54,6 +54,13 @@ pnpm build
 - プロダクト・実績カード
 - 会社情報、住所、地図リンク
 
+### お知らせのSNS共有画像
+
+お知らせ本文とSNS共有カード（OGP・Xカード）は、`detailImage`、`image` の順に選んだ画像を使います。画像指定のない記事のSNS共有カードには、サイト共通画像を使います。
+
+お知らせの本文に専用の画像を載せる場合は、`detailImage` に画像パス（`src`）、代替テキスト（`alt`）、画像の実寸（`width`、`height`）を設定します。 [お知らせデータ](./src/lib/news/news.ts)
+公開後は、記事の `og:image` と `twitter:image` が意図した画像を指すことを確認します。
+
 ### 問い合わせフォーム
 
 問い合わせフォームは [src/routes/contact/+page.svelte](./src/routes/contact/+page.svelte) と [src/routes/contact/+page.server.ts](./src/routes/contact/+page.server.ts) で管理しています。
