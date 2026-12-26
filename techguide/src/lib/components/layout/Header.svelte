@@ -7,13 +7,23 @@
 
   interface Props {
     items: NavItem[];
+    overHero?: boolean;
+    onContactClick?: () => void;
   }
 
-  let { items }: Props = $props();
+  let { items, overHero = false, onContactClick }: Props = $props();
   let menuOpen = $state(false);
+  let toggle: HTMLButtonElement;
 
   function closeMenu() {
     menuOpen = false;
+  }
+
+  function handleKeydown(event: KeyboardEvent) {
+    if (menuOpen && event.key === 'Escape') {
+      closeMenu();
+      toggle.focus({ preventScroll: true });
+    }
   }
 
   function isActive(href: string) {
@@ -41,13 +51,25 @@
   });
 </script>
 
-<header class="header" id="top">
+<svelte:window onkeydown={handleKeydown} />
+
+<header
+  class="header"
+  class:header--over-hero={overHero && !menuOpen}
+  id="top"
+  onfocusout={(event) => {
+    if (event.relatedTarget instanceof Node && !event.currentTarget.contains(event.relatedTarget)) {
+      closeMenu();
+    }
+  }}
+>
   <div class="container header__inner">
     <a class="brand" href={resolve('/')} aria-label="TechGuide ホームへ移動">
       <span>TechGuide</span>
     </a>
 
     <button
+      bind:this={toggle}
       class:menu-toggle--open={menuOpen}
       class="menu-toggle"
       type="button"
@@ -62,7 +84,13 @@
     </button>
 
     {#if menuOpen}
-      <button class="nav-backdrop" type="button" aria-label="メニューを閉じる" onclick={closeMenu}>
+      <button
+        class="nav-backdrop"
+        type="button"
+        aria-label="メニューを閉じる"
+        tabindex="-1"
+        onclick={closeMenu}
+      >
       </button>
     {/if}
 
@@ -74,7 +102,10 @@
               class:nav__link--active={isActive(item.href)}
               href={resolve(item.href)}
               aria-current={isActive(item.href) ? ariaCurrentValue(item.href) : undefined}
-              onclick={closeMenu}
+              onclick={() => {
+                closeMenu();
+                if (item.href === '/contact/') onContactClick?.();
+              }}
             >
               {item.label}
             </a>
@@ -93,6 +124,36 @@
     backdrop-filter: blur(16px);
     background: rgba(255, 253, 248, 0.9);
     box-shadow: 0 1px 0 rgba(117, 92, 56, 0.1);
+    color: var(--color-ink);
+  }
+
+  @media not (scripting: none) {
+    .header--over-hero {
+      background: transparent;
+      box-shadow: none;
+      backdrop-filter: none;
+      color: var(--color-white);
+      text-shadow: 0 1px 5px rgb(0 0 0 / 24%);
+    }
+
+    .header--over-hero .nav a:hover {
+      color: inherit;
+      text-decoration: underline;
+      text-underline-offset: 8px;
+    }
+
+    .header--over-hero .menu-toggle {
+      background: transparent;
+      box-shadow: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .header {
+      transition:
+        background-color 0.24s ease-in-out,
+        color 0s 0.12s;
+    }
   }
 
   .header__inner {
@@ -130,9 +191,8 @@
     font-size: 0.9rem;
     font-weight: 800;
     letter-spacing: 0.06em;
-    color: var(--color-ink);
+    color: inherit;
     transition:
-      color 0.2s ease,
       transform 0.2s ease,
       box-shadow 0.2s ease,
       background-color 0.2s ease;
@@ -154,6 +214,7 @@
     width: 48px;
     height: 48px;
     padding: 12px;
+    color: inherit;
     border-radius: 14px;
     background: var(--color-surface);
     box-shadow: var(--shadow-soft);
@@ -165,7 +226,7 @@
     height: 2px;
     margin-block: 5px;
     border-radius: 999px;
-    background: var(--color-ink);
+    background: currentColor;
     transform-origin: center;
     transition:
       transform 0.2s ease,
@@ -193,7 +254,8 @@
 
     .nav-backdrop {
       position: fixed;
-      inset: var(--header-height) 0 0;
+      inset: var(--header-height) 0 auto;
+      height: calc(100dvh - var(--header-height));
       z-index: 30;
       background: rgba(47, 36, 24, 0.18);
       backdrop-filter: blur(4px);
@@ -203,6 +265,9 @@
       position: fixed;
       inset: calc(var(--header-height) + 10px) 14px auto;
       z-index: 31;
+      max-height: calc(100dvh - var(--header-height) - 24px);
+      overflow-y: auto;
+      overscroll-behavior: contain;
       padding: 18px;
       border: 1px solid rgba(117, 92, 56, 0.14);
       border-radius: 24px;

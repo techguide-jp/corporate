@@ -1,5 +1,7 @@
 :root {
   --font-heading: 'Hiragino Sans', 'Noto Sans JP', 'Yu Gothic', 'Yu Gothic UI', sans-serif;
+  --font-mincho:
+    'Hiragino Mincho ProN', 'YuMincho', 'Yu Mincho', 'Noto Serif JP', 'Noto Serif CJK JP', serif;
   --font-body: 'Hiragino Sans', 'Noto Sans JP', 'Yu Gothic', 'Yu Gothic UI', sans-serif;
 
   --color-bg: #fffdf8;

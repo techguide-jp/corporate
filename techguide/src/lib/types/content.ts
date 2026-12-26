@@ -15,14 +15,15 @@ export interface ActionLink {
   };
 }
 
-export interface HeroContent {
+interface HeroScene {
+  title: string;
   image: string;
   imageAlt: string;
-  imageWidth: number;
-  imageHeight: number;
-  title: string;
-  descriptionLines: string[][];
-  actions: ActionLink[];
+}
+
+export interface HeroContent {
+  people: HeroScene;
+  future: HeroScene & { portraitImage: string };
 }
 
 export interface ServiceItem {
@@ -34,35 +35,20 @@ export interface ServiceItem {
   imageAlt: string;
 }
 
-export interface StoryFocus {
-  title: string;
-  description: string;
-  points?: string[];
-  closing?: string;
-}
-
 export interface StoryPrinciple {
   title: string;
   description: string;
 }
 
 export interface StoryContent {
-  label: string;
   title: string;
   lead: string;
   image: string;
   imageAlt: string;
   paragraphs: string[];
-  focusItems: StoryFocus[];
-  vision: {
-    title: string;
-    paragraphs: string[];
-  };
-  missionTitle: string;
-  missionItems: StoryPrinciple[];
-  valuesTitle: string;
-  valuesIntro: string;
-  values: StoryPrinciple[];
+  vision: StoryPrinciple;
+  mission: { title: string; items: StoryPrinciple[] };
+  values: { title: string; items: StoryPrinciple[] };
 }
 
 export interface ShowcaseItem {

@@ -1,359 +1,179 @@
 <script lang="ts">
-  import { asset } from '$lib/utils/paths';
-  import SectionHeading from '$lib/components/ui/SectionHeading.svelte';
+  import { asset, resolve } from '$lib/utils/paths';
   import AboutPrinciples from '$lib/components/sections/AboutPrinciples.svelte';
   import type { StoryContent } from '$lib/types/content';
 
-  interface Props {
-    content: StoryContent;
-  }
-
-  let { content }: Props = $props();
-
-  type TextChunk = {
-    text: string;
-    emphasized: boolean;
-  };
-
-  const focusIntro =
-    '**導入前の整理で止まること**と、**技術とビジネスをつなぐ人材が育ちにくいこと**に向き合っています。';
-
-  function splitEmphasis(text: string): TextChunk[] {
-    const matches = Array.from(text.matchAll(/\*\*(.+?)\*\*/g));
-
-    if (matches.length === 0) {
-      return [{ text, emphasized: false }];
-    }
-
-    const chunks: TextChunk[] = [];
-    let currentIndex = 0;
-
-    for (const match of matches) {
-      const start = match.index ?? 0;
-      const fullText = match[0];
-      const emphasizedText = match[1];
-
-      if (start > currentIndex) {
-        chunks.push({ text: text.slice(currentIndex, start), emphasized: false });
-      }
-
-      chunks.push({ text: emphasizedText, emphasized: true });
-      currentIndex = start + fullText.length;
-    }
-
-    if (currentIndex < text.length) {
-      chunks.push({ text: text.slice(currentIndex), emphasized: false });
-    }
-
-    return chunks;
-  }
+  let { content, representative }: { content: StoryContent; representative: string } = $props();
 </script>
 
-<section class="section section--tight about" id="about">
+<section class="section about" id="about" aria-labelledby="about-title">
   <div class="container about__inner">
-    <SectionHeading eyebrow={content.label} title={content.title} />
-
-    <AboutPrinciples {content} />
-
     <div class="about__intro">
-      <div class="about__portrait">
-        <img src={asset(content.image)} alt={content.imageAlt} loading="lazy" />
-      </div>
-
-      <article class="about__story">
-        <h3 class="about__eyebrow">代表の想い</h3>
-        <p class="about__lead">
-          {#each splitEmphasis(content.lead) as chunk, chunkIndex (chunkIndex)}
-            {#if chunk.emphasized}
-              <strong>{chunk.text}</strong>
-            {:else}
-              {chunk.text}
-            {/if}
-          {/each}
-        </p>
-
-        <div class="about__copy">
-          {#each content.paragraphs as paragraph (paragraph)}
-            <p>
-              {#each splitEmphasis(paragraph) as chunk, chunkIndex (chunkIndex)}
-                {#if chunk.emphasized}
-                  <strong>{chunk.text}</strong>
-                {:else}
-                  {chunk.text}
-                {/if}
-              {/each}
-            </p>
-          {/each}
-        </div>
-      </article>
-    </div>
-
-    <section class="about__focus-area">
-      <div class="about__block-head">
-        <h3 class="about__eyebrow">課題意識</h3>
-        <p class="about__block-copy">
-          {#each splitEmphasis(focusIntro) as chunk, chunkIndex (chunkIndex)}
-            {#if chunk.emphasized}
-              <strong>{chunk.text}</strong>
-            {:else}
-              {chunk.text}
-            {/if}
-          {/each}
-        </p>
-      </div>
-
-      <div class="about__focus-list">
-        {#each content.focusItems as item (item.title)}
-          <article>
-            <h4>{item.title}</h4>
-            <p>
-              {#each splitEmphasis(item.description) as chunk, chunkIndex (chunkIndex)}
-                {#if chunk.emphasized}
-                  <strong>{chunk.text}</strong>
-                {:else}
-                  {chunk.text}
-                {/if}
-              {/each}
-            </p>
-
-            {#if item.points?.length}
-              <ul class="about__focus-points">
-                {#each item.points as point (point)}
-                  <li>
-                    {#each splitEmphasis(point) as chunk, chunkIndex (chunkIndex)}
-                      {#if chunk.emphasized}
-                        <strong>{chunk.text}</strong>
-                      {:else}
-                        {chunk.text}
-                      {/if}
-                    {/each}
-                  </li>
-                {/each}
-              </ul>
-            {/if}
-
-            {#if item.closing}
-              <p class="about__focus-closing">
-                {#each splitEmphasis(item.closing) as chunk, chunkIndex (chunkIndex)}
-                  {#if chunk.emphasized}
-                    <strong>{chunk.text}</strong>
-                  {:else}
-                    {chunk.text}
-                  {/if}
-                {/each}
-              </p>
-            {/if}
-          </article>
+      <div class="about__message">
+        <h2 id="about-title">{content.title}</h2>
+        <p class="about__lead">{content.lead}</p>
+        {#each content.paragraphs as paragraph (paragraph)}
+          <p class="about__copy">{paragraph}</p>
         {/each}
       </div>
-    </section>
+
+      <img
+        src={asset(content.image)}
+        alt={content.imageAlt}
+        width="2808"
+        height="3255"
+        loading="lazy"
+        decoding="async"
+      />
+      <div class="about__signature">
+        <p>TechGuide合同会社 代表 <span>{representative}</span></p>
+        <a href={resolve('/profile/')}>
+          プロフィールを見る
+          <svg viewBox="0 0 24 12" aria-hidden="true"><path d="M0 6h22l-5-5m5 5-5 5" /></svg>
+        </a>
+      </div>
+    </div>
+
+    <AboutPrinciples {content} />
   </div>
 </section>
 
 <style>
   .about {
-    background:
-      radial-gradient(circle at 14% 18%, rgba(242, 220, 165, 0.34) 0%, transparent 22%),
-      linear-gradient(180deg, rgba(253, 250, 243, 1) 0%, rgba(244, 236, 219, 0.94) 100%);
+    background: #f8f3e9;
   }
 
   .about__inner {
-    display: grid;
-    gap: clamp(28px, 4vw, 42px);
-  }
-
-  .about :global(.section-heading) {
-    margin-bottom: clamp(24px, 3vw, 34px);
-  }
-
-  .about :global(.section-heading h2) {
-    font-size: clamp(1.82rem, 2.6vw, 2.38rem);
-  }
-
-  .about :global(.section-heading__eyebrow) {
-    font-size: 0.9rem;
+    max-width: 1040px;
+    padding-inline: clamp(8px, 1vw, 12px);
   }
 
   .about__intro {
     display: grid;
-    grid-template-columns: minmax(280px, 0.9fr) minmax(0, 1.4fr);
-    gap: clamp(24px, 3vw, 40px);
-    align-items: start;
-    padding-top: clamp(28px, 4vw, 40px);
-    border-top: 1px solid rgba(117, 92, 56, 0.14);
+    grid-template-columns: 35% 1fr;
+    grid-template-areas: 'photo message' 'photo signature';
+    grid-template-rows: 1fr auto;
+    align-items: center;
+    column-gap: clamp(36px, 7vw, 100px);
+    row-gap: 24px;
+    margin-bottom: clamp(44px, 6vw, 80px);
   }
 
-  .about__portrait img {
-    width: 100%;
-    aspect-ratio: 4 / 5;
-    object-fit: cover;
-    border-radius: 30px;
-    box-shadow: var(--shadow-card);
+  .about__message {
+    grid-area: message;
+    align-self: end;
   }
 
-  .about__story {
-    display: grid;
+  h2 {
+    display: flex;
+    align-items: center;
     gap: 14px;
-    padding-top: 8px;
+    color: #805d2d;
+    font-size: 0.9rem;
+    letter-spacing: 0.12em;
+    font-weight: 600;
   }
 
-  .about__eyebrow {
-    font-family: var(--font-heading);
-    font-size: 0.95rem;
-    font-weight: 800;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: rgba(135, 99, 45, 0.88);
+  h2::before {
+    content: '';
+    width: 32px;
+    height: 1px;
+    background: currentColor;
   }
 
   .about__lead {
-    font-family: var(--font-heading);
-    font-size: clamp(1.08rem, 1.55vw, 1.44rem);
-    line-height: 1.55;
-    font-weight: 800;
-    letter-spacing: -0.04em;
-    color: rgba(40, 30, 16, 0.96);
+    margin: 18px 0 24px;
+    font: 500 clamp(1.875rem, 3vw, 2.625rem) / 1.5 var(--font-mincho);
+    letter-spacing: 0.045em;
+    white-space: pre-line;
   }
 
   .about__copy {
-    display: grid;
-    gap: 14px;
+    max-width: 33em;
+    line-height: 1.95;
+    color: var(--color-ink-soft);
+    text-wrap: pretty;
+  }
+
+  .about__copy + .about__copy {
+    margin-top: 0.9em;
+  }
+
+  img {
+    grid-area: photo;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    border-radius: 16px;
+  }
+
+  .about__signature {
+    grid-area: signature;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 2rem;
+    font-size: 0.875rem;
     color: var(--color-ink-soft);
   }
 
-  .about__copy p {
-    max-width: 42rem;
-    font-size: 0.98rem;
-    line-height: 1.8;
-    text-wrap: pretty;
+  .about__signature span {
+    display: inline-block;
+    margin-left: 0.6em;
+    color: var(--color-ink);
+    font-weight: 600;
+    font-size: 1.125rem;
+    letter-spacing: 0.08em;
   }
 
-  .about__focus-area {
-    display: grid;
-    gap: 18px;
-    padding-top: clamp(28px, 4vw, 40px);
-    border-top: 1px solid rgba(117, 92, 56, 0.14);
+  .about__signature a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    gap: 0.8em;
+    color: #805d2d;
   }
 
-  .about__block-head {
-    display: grid;
-    gap: 10px;
-    max-width: 760px;
+  .about__signature a:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.35em;
   }
 
-  .about__block-copy {
-    font-family: var(--font-heading);
-    font-size: clamp(1.04rem, 1.55vw, 1.28rem);
-    line-height: 1.65;
-    font-weight: 700;
-    color: rgba(57, 45, 29, 0.92);
+  svg {
+    width: 22px;
+    stroke: currentColor;
+    fill: none;
   }
 
-  .about__focus-list {
-    display: grid;
-    gap: 18px;
-  }
-
-  .about__focus-list article {
-    display: grid;
-    gap: 8px;
-    padding: 0 0 0 22px;
-    border-left: 3px solid rgba(234, 152, 84, 0.5);
-  }
-
-  .about__focus-list article + article {
-    margin-top: 8px;
-  }
-
-  .about__focus-list h4 {
-    font-family: var(--font-heading);
-    font-size: clamp(1.16rem, 1.72vw, 1.42rem);
-    line-height: 1.4;
-    letter-spacing: -0.03em;
-    font-weight: 800;
-  }
-
-  .about__focus-list p {
-    max-width: 760px;
-    color: var(--color-ink-soft);
-    font-size: 0.97rem;
-    line-height: 1.8;
-    text-wrap: pretty;
-  }
-
-  .about__focus-points {
-    display: grid;
-    gap: 12px;
-    margin: 10px 0 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .about__focus-points li {
-    position: relative;
-    padding: 14px 16px 14px 44px;
-    border-radius: 18px;
-    background: rgba(255, 255, 255, 0.58);
-    border: 1px solid rgba(117, 92, 56, 0.12);
-    box-shadow: 0 10px 22px rgba(111, 83, 41, 0.06);
-    color: rgba(72, 58, 40, 0.92);
-    font-size: 0.95rem;
-    line-height: 1.8;
-    text-wrap: pretty;
-  }
-
-  .about__focus-points li::before {
-    content: '';
-    position: absolute;
-    left: 16px;
-    top: 1.05rem;
-    width: 14px;
-    height: 14px;
-    border-radius: 999px;
-    background:
-      radial-gradient(circle at center, rgba(255, 253, 248, 0.92) 0 28%, transparent 32%),
-      linear-gradient(180deg, rgba(236, 174, 101, 1) 0%, rgba(214, 151, 76, 1) 100%);
-    box-shadow:
-      0 0 0 4px rgba(230, 184, 92, 0.16),
-      0 4px 10px rgba(214, 151, 76, 0.22);
-  }
-
-  .about__focus-closing {
-    margin-top: 4px;
-    padding-top: 14px;
-    border-top: 1px solid rgba(117, 92, 56, 0.12);
-    color: rgba(48, 37, 23, 0.94);
-    font-size: 0.97rem;
-    line-height: 1.8;
-    text-wrap: pretty;
-  }
-
-  .about strong {
-    color: rgba(35, 27, 17, 0.98);
-    font-weight: 800;
-  }
-
-  .about__copy strong,
-  .about__block-copy strong,
-  .about__focus-list strong,
-  .about__focus-points strong,
-  .about__focus-closing strong {
-    background: linear-gradient(transparent 58%, rgba(230, 184, 92, 0.26) 58%);
-    box-decoration-break: clone;
-    -webkit-box-decoration-break: clone;
-  }
-
-  .about__lead strong {
-    color: rgba(28, 21, 13, 0.98);
-  }
-
-  @media (max-width: 900px) {
-    .about__intro {
-      grid-template-columns: 1fr;
+  @media (max-width: 759px) {
+    .about__inner {
+      max-width: 560px;
     }
 
-    .about__portrait {
-      max-width: 420px;
+    .about__intro {
+      grid-template-areas: 'message message' 'photo signature';
+      grid-template-columns: clamp(76px, 23vw, 104px) 1fr;
+      column-gap: 20px;
+    }
+
+    .about__lead {
+      font-size: clamp(1.52rem, 7.2vw, 2.125rem);
+    }
+
+    img {
+      aspect-ratio: 1;
+      object-position: center 22%;
+      border-radius: 50%;
+    }
+
+    .about__signature {
+      display: block;
+    }
+
+    .about__signature span {
+      display: block;
+      margin: 2px 0 0;
     }
   }
 </style>
