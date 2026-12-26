@@ -2,9 +2,20 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
   classifyTurnstileClientError,
+  recruitVerificationAdvice,
   turnstileClientErrorParams,
   type TurnstileClientErrorSource,
 } from './turnstile.ts';
+
+await test('recruit guidance gives actionable steps without attributing fault', () => {
+  const challenge = recruitVerificationAdvice(classifyTurnstileClientError('600010'));
+  assert.match(challenge, /入力内容を控えて.*ブラウザ/);
+  assert.doesNotMatch(challenge, /bot|ロボット|600010/i);
+  assert.match(recruitVerificationAdvice('client_clock'), /日時/);
+  assert.match(recruitVerificationAdvice('client_load'), /JavaScript/);
+  assert.match(recruitVerificationAdvice('server_expired_or_duplicate'), /有効時間/);
+  assert.match(recruitVerificationAdvice('server_invalid_secret'), /しばらく待って/);
+});
 
 await test('timeout callback and both Cloudflare timeout codes remain distinguishable', () => {
   const kinds = new Set([

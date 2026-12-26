@@ -7,6 +7,7 @@
   import { createLeadEventTracker } from '$lib/contact/lead';
   import {
     normalizeTurnstileServerReason,
+    recruitVerificationAdvice,
     turnstileClientErrorParams,
     type TurnstileClientErrorSource,
     type TurnstileClientReason,
@@ -37,7 +38,13 @@
   import Header from '$lib/components/layout/Header.svelte';
   import SectionHeading from '$lib/components/ui/SectionHeading.svelte';
   import { buildBreadcrumbJsonLd, buildWebPageJsonLd, serializeJsonLd } from '$lib/seo';
-  import { companyProfile, contactPageContent, navItems, pageSeo } from '$lib/data/site';
+  import {
+    companyProfile,
+    contactInfo,
+    contactPageContent,
+    navItems,
+    pageSeo,
+  } from '$lib/data/site';
   import { onMount, tick } from 'svelte';
   import { findMotenjiTopic, MOTENJI_CONTACT_PATH, MOTENJI_TOPICS } from '$lib/contact/motenji';
   import type { loadContactPage } from '$lib/server/contact/page';
@@ -78,6 +85,9 @@
   let turnstileClientError = $state('');
   let turnstileClientErrorKind = $state('turnstile_client_pending');
   let turnstileServerErrorDismissed = $state(false);
+  let recruitFailures = $state(0);
+  let recruitAdvice = $state('');
+  let verificationStatus = $state<HTMLParagraphElement>();
   let turnstileLoadPromise: Promise<TurnstileClient> | undefined;
   let activeSubmission: AbortController | undefined;
   let submissionGeneration = 0;
@@ -98,6 +108,7 @@
   const isUbm = $derived(selectedCategory === UBM_CATEGORY_ID);
   const hasTurnstile = $derived(data.turnstileSiteKey.length > 0);
   const isBusy = $derived(isAuthenticating || isSubmitting);
+  const showRecruitAdvice = $derived(isRecruit && !isBusy && !!recruitAdvice);
   const showSuccessPanel = $derived(!isSubmitting && form?.ok === true);
   const hideContactForm = $derived(isSubmitting || showSuccessPanel);
   const title = $derived(motenji ? 'モテンジ！受託相談 | TechGuide' : pageSeo.contact.title);
@@ -197,6 +208,7 @@
     activeSubmission?.abort();
     activeSubmission = undefined;
     turnstileToken = '';
+    resetVerificationFeedback();
     isAuthenticating = false;
     if (isSubmitting) {
       isSubmitting = false;
@@ -230,12 +242,20 @@
 
   function selectCategory(category: ContactCategoryId | '') {
     if (category === selectedCategory) return;
+    resetVerificationFeedback();
     if (category === EMAIL_VERIFICATION_API_CATEGORY_ID && !values.subject.trim()) {
       values.subject = EMAIL_VERIFICATION_API_SUBJECT;
     } else if (isEmailVerificationApi && values.subject === EMAIL_VERIFICATION_API_SUBJECT) {
       values.subject = '';
     }
     selectedCategory = category;
+  }
+
+  function resetVerificationFeedback() {
+    recruitFailures = 0;
+    recruitAdvice = '';
+    turnstileClientError = '';
+    turnstileServerErrorDismissed = true;
   }
 
   function updateMotenjiTopic(topic: string) {
@@ -257,6 +277,7 @@
       isAuthenticating = true;
       turnstileToken = '';
       turnstileClientError = '';
+      recruitAdvice = '';
       turnstileServerErrorDismissed = true;
       await tick();
       if (disposed || generation !== submissionGeneration) {
@@ -301,6 +322,14 @@
           await update();
         }
         if (disposed || generation !== submissionGeneration) return;
+        if (isRecruit && result.type === 'failure' && result.data?.analyticsError === 'turnstile') {
+          recruitFailures += 1;
+          recruitAdvice = recruitVerificationAdvice(
+            normalizeTurnstileServerReason(result.data.analyticsErrorReason),
+          );
+        } else {
+          recruitFailures = 0;
+        }
         if (result.type === 'failure') {
           const kind = result.data?.analyticsError;
           turnstileServerErrorDismissed = false;
@@ -324,7 +353,9 @@
           turnstileToken = '';
           activeSubmission = undefined;
           isSubmitting = false;
-          if (shouldScrollResult) {
+          if (showRecruitAdvice) {
+            void tick().then(() => verificationStatus?.scrollIntoView({ block: 'center' }));
+          } else if (shouldScrollResult) {
             scrollSubmissionStatusIntoView();
           }
         }
@@ -355,6 +386,10 @@
     code?: unknown,
   ) {
     const params = turnstileClientErrorParams(reason, source, code);
+    if (isRecruit) {
+      recruitFailures += 1;
+      recruitAdvice = recruitVerificationAdvice(reason);
+    }
     turnstileToken = '';
     turnstileClientErrorKind = params.error_kind;
     turnstileClientError =
@@ -579,7 +614,7 @@
             {/if}
           </div>
 
-          {#if submissionError || form?.message}
+          {#if submissionError || (form?.message && !(fieldErrors.turnstile && (showRecruitAdvice || turnstileServerErrorDismissed)))}
             <p
               class:contact-form__status--success={!submissionError && form?.ok}
               class:contact-form__status--error={submissionError || !form?.ok}
@@ -969,15 +1004,35 @@
                 aria-live="polite"
                 hidden={!isAuthenticating}
               ></div>
-              <p id="turnstile-status" role="status" aria-live="polite">
-                {turnstileClientError ||
-                  (turnstileToken
-                    ? '迷惑投稿対策の確認が完了しました。'
-                    : isAuthenticating
-                      ? '迷惑投稿対策を確認しています。完了後に送信します。'
-                      : '送信時に迷惑投稿対策の確認を行います。')}
+              <p
+                bind:this={verificationStatus}
+                id="turnstile-status"
+                role="status"
+                aria-live="polite"
+                class:verification-help={showRecruitAdvice}
+              >
+                {#if showRecruitAdvice}
+                  <strong>認証が完了せず、応募は送信されていません。</strong>
+                  入力内容はこの画面に残っています。{recruitAdvice}
+                  {#if recruitFailures >= 2}
+                    <span id="recruit-email"
+                      >認証が続けて失敗する場合は、メールで採用担当にご相談ください。
+                      <a
+                        href={`mailto:${contactInfo.email}?subject=${encodeURIComponent('採用フォームの認証について')}`}
+                        >{contactInfo.email}</a
+                      >
+                    </span>
+                  {/if}
+                {:else}
+                  {turnstileClientError ||
+                    (turnstileToken
+                      ? '迷惑投稿対策の確認が完了しました。'
+                      : isAuthenticating
+                        ? '迷惑投稿対策を確認しています。完了後に送信します。'
+                        : '送信時に迷惑投稿対策の確認を行います。')}
+                {/if}
               </p>
-              {#if turnstileClientError || (fieldErrors.turnstile && !turnstileServerErrorDismissed)}
+              {#if !showRecruitAdvice && (turnstileClientError || (fieldErrors.turnstile && !turnstileServerErrorDismissed))}
                 <button
                   class="contact-form__turnstile-retry"
                   type="submit"
@@ -990,7 +1045,7 @@
             {:else if !motenji}
               <p>迷惑投稿対策は本番環境で有効になります。</p>
             {/if}
-            {#if fieldErrors.turnstile && !turnstileToken && !turnstileServerErrorDismissed}
+            {#if !showRecruitAdvice && fieldErrors.turnstile && !turnstileToken && !turnstileServerErrorDismissed}
               <small>{fieldErrors.turnstile}</small>
             {/if}
           </div>
@@ -1006,9 +1061,11 @@
               ? '認証中...'
               : isSubmitting
                 ? '送信中...'
-                : motenji
-                  ? '相談内容を送信'
-                  : '内容を送信'}
+                : showRecruitAdvice
+                  ? '確認して再送信'
+                  : motenji
+                    ? '相談内容を送信'
+                    : '内容を送信'}
           </button>
         </form>
       </div>
@@ -1436,6 +1493,30 @@
     gap: 8px;
     min-height: 68px;
     align-items: center;
+  }
+
+  .contact-form__turnstile .verification-help {
+    display: grid;
+    gap: 8px;
+    padding: 16px;
+    border-left: 4px solid var(--color-primary-deep);
+    background: var(--color-surface-soft);
+    color: var(--color-ink);
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+  }
+
+  .verification-help a {
+    display: block;
+    width: fit-content;
+    padding-block: 8px;
+    color: var(--color-ink);
+    font-weight: 700;
+    text-decoration: underline;
+  }
+
+  .contact-form__turnstile:has(.verification-help) + .contact-form__submit {
+    color: var(--color-ink);
   }
 
   .contact-form__turnstile-widget {
