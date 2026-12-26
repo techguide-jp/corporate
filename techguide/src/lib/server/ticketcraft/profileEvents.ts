@@ -56,7 +56,9 @@ function isTicket(value: unknown): value is Ticket {
 function isPublicEvent(value: unknown): value is PublicEvent {
   return (
     isRecord(value) &&
-    value.organizerSlug === organizerSlug &&
+    // 主催・共同主催の絞り込みはAPIが行う。返却されるのは代表主催者のslug。
+    (value.organizerSlug === null ||
+      (typeof value.organizerSlug === 'string' && Boolean(value.organizerSlug.trim()))) &&
     typeof value.id === 'string' &&
     /^[\w-]+$/.test(value.id) &&
     typeof value.title === 'string' &&

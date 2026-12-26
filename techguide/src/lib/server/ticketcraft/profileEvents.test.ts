@@ -68,10 +68,36 @@ await test('moves events to the archive at the actual start time, including on t
   assert.equal(result?.past[0]?.status, undefined);
 });
 
+await test('keeps hosted and co-hosted events in the filtered list, including archived events', async () => {
+  const result = await loadTicketcraftEvents(
+    fetchResponse({
+      listedOnly: true,
+      events: [
+        event,
+        { ...event, id: 'no-host', organizerSlug: null },
+        { ...event, id: 'cohost', organizerSlug: 'partner', eventDate: '2026-11-18T10:00:00Z' },
+        { ...event, id: 'past', organizerSlug: 'partner', eventDate: '2026-11-12T10:00:00Z' },
+      ],
+    }),
+    now,
+  );
+  assert.deepEqual(
+    result?.upcoming.map((item) => item.href),
+    ['cohost', 'listed-event', 'no-host'].map((id) => `https://ticketcraft.jp/events/${id}`),
+  );
+  assert.equal(result?.upcoming[0]?.status, '申込受付中');
+  assert.deepEqual(
+    result?.past.map((item) => item.href),
+    ['https://ticketcraft.jp/events/past'],
+  );
+});
+
 await test('falls back when the server has not applied the listing filter or cannot supply valid data', async () => {
   for (const response of [
     { events: [event] },
-    { listedOnly: true, events: [{ ...event, organizerSlug: 'another-organizer' }] },
+    { listedOnly: true, events: [{ ...event, organizerSlug: 42 }] },
+    { listedOnly: true, events: [{ ...event, organizerSlug: '' }] },
+    { listedOnly: true, events: [{ ...event, organizerSlug: undefined }] },
     { listedOnly: true, events: [{ ...event, remainingCapacity: undefined }] },
   ]) {
     assert.equal(await loadTicketcraftEvents(fetchResponse(response), now), null);
