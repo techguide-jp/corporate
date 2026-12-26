@@ -40,6 +40,25 @@ export function normalizeTurnstileServerReason(reason: unknown): TurnstileServer
   return TURNSTILE_SERVER_REASONS.find((allowed) => allowed === reason) ?? 'server_unknown';
 }
 
+export function recruitVerificationAdvice(reason: TurnstileClientReason | TurnstileServerReason) {
+  switch (reason) {
+    case 'client_timeout':
+    case 'client_expired':
+    case 'server_expired_or_duplicate':
+      return '認証の有効時間が切れました。「確認して再送信」を押し、確認が終わるまでこの画面を開いたままお待ちください。';
+    case 'client_clock':
+      return '端末の日時とタイムゾーンが正しいか確認し、「確認して再送信」を押してください。';
+    case 'client_load':
+    case 'client_iframe':
+      return '認証画面を読み込めませんでした。通信状況とブラウザのJavaScriptの設定を確認し、「確認して再送信」を押してください。';
+    case 'client_challenge':
+    case 'client_unknown':
+      return '安定した通信環境で「確認して再送信」を押してください。アプリ内で開いている場合は、入力内容を控えてから普段のブラウザでお試しください。';
+    default:
+      return '認証サービスを利用できませんでした。しばらく待ってから「確認して再送信」を押してください。';
+  }
+}
+
 export function classifyTurnstileClientError(code: unknown): TurnstileClientReason {
   if (typeof code !== 'string') return 'client_unknown';
   if (['110100', '110110', '400020', '400070'].includes(code)) return 'client_sitekey';

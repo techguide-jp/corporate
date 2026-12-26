@@ -4,6 +4,7 @@ import test from 'node:test';
 import vm from 'node:vm';
 import { parse } from 'svelte/compiler';
 import ts from 'typescript';
+import { recruitVerificationAdvice, turnstileClientErrorParams } from './turnstile.ts';
 import type { TurnstileChallengeResult } from './turnstileChallenge.ts';
 
 type ResultCallback = (options: {
@@ -37,6 +38,9 @@ function harness() {
     ts.ScriptKind.TS,
   );
   const statements = ast.statements.filter((node) => {
+    if (ts.isFunctionDeclaration(node)) {
+      return ['resetVerificationFeedback', 'setTurnstileError'].includes(node.name?.text ?? '');
+    }
     if (ts.isVariableStatement(node)) {
       return node.declarationList.declarations.some(
         (declaration) =>
@@ -50,7 +54,7 @@ function harness() {
       node.expression.expression.text === 'beforeNavigate'
     );
   });
-  assert.equal(statements.length, 2, '実ページの送信処理と遷移開始フックを検証する');
+  assert.equal(statements.length, 4, '実ページの送信・認証失敗処理と遷移開始フックを検証する');
   const code = ts.transpileModule(
     statements.map((node) => node.getText(ast)).join('\n') +
       '\nglobalThis.submitForTest = handleSubmit;',
@@ -68,6 +72,9 @@ function harness() {
     submissionError: '',
     turnstileToken: '',
     turnstileClientError: '',
+    turnstileClientErrorKind: '',
+    recruitAdvice: '',
+    recruitFailures: 0,
     turnstileServerErrorDismissed: false,
     activeSubmission: undefined as AbortController | undefined,
   };
@@ -76,6 +83,11 @@ function harness() {
       return state.isAuthenticating || state.isSubmitting;
     },
     hasTurnstile: true,
+    isRecruit: true,
+    selectedCategory: 'recruit',
+    recruitVerificationAdvice,
+    turnstileClientErrorParams,
+    trackEvent() {},
     UNKNOWN_SUBMISSION_MESSAGE: 'unknown-result',
     MIN_SUBMITTING_MS: 0,
     data: { turnstileSiteKey: 'test-key' },
@@ -99,11 +111,43 @@ function harness() {
   Object.defineProperty(context, 'isBusy', {
     get: () => state.isAuthenticating || state.isSubmitting,
   });
+  Object.defineProperty(context, 'showRecruitAdvice', {
+    get: () => !context.isBusy && !!state.recruitAdvice,
+  });
   vm.runInNewContext(code, context);
   assert.ok(navigate);
   assert.ok(context.submitForTest);
   return { state, attempts, navigate, submit: context.submitForTest, cancels: () => cancelCount };
 }
+
+void test('採用の認証失敗は再試行で累積し、遷移時に案内と回数をリセットする', async () => {
+  const t = harness();
+  let cancelled = 0;
+  for (const i of [0, 1]) {
+    const pending = t.submit({
+      cancel: () => {
+        cancelled += 1;
+      },
+      formData: new FormData(),
+      controller: new AbortController(),
+    });
+    await flushMicrotasks();
+    assert.equal(t.state.recruitAdvice, '');
+    t.attempts[i]({
+      status: 'failure',
+      reason: 'client_challenge',
+      source: 'error_callback',
+      code: '600010',
+    });
+    assert.equal(await pending, undefined);
+    assert.equal(t.state.recruitFailures, i + 1);
+    assert.match(t.state.recruitAdvice, /再送信/);
+  }
+  assert.equal(cancelled, 2);
+  t.navigate();
+  assert.equal(t.state.recruitFailures, 0);
+  assert.equal(t.state.recruitAdvice, '');
+});
 
 void test('遷移先の読み込み開始時に認証を止め、遅い成功から送信を再開しない', async () => {
   const testCase = harness();
