@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { trackEvent } from '$lib/analytics';
   import SeoHead from '$lib/components/seo/SeoHead.svelte';
   import Footer from '$lib/components/layout/Footer.svelte';
   import Header from '$lib/components/layout/Header.svelte';
@@ -32,6 +33,7 @@
   import { getPublishedNewsItems } from '$lib/news/get-news';
 
   const latestNewsItems = getPublishedNewsItems().slice(0, 3);
+  let heroPinned = $state(true);
 
   const homeStructuredData = [
     buildWebSiteJsonLd(),
@@ -50,16 +52,21 @@
   description={pageSeo.home.description}
   path={pageSeo.home.path}
   jsonLd={homeStructuredData}
-  preloadImage={true}
 />
 
-<Header items={navItems} />
+<Header
+  items={navItems}
+  overHero={heroPinned}
+  onContactClick={heroPinned
+    ? () => trackEvent('contact_cta_click', { placement: 'hero' })
+    : undefined}
+/>
 
 <main>
-  <Hero content={hero} />
+  <Hero content={hero} bind:pinned={heroPinned} />
   <Services items={services} />
   <NewsSection items={latestNewsItems} />
-  <About content={story} />
+  <About content={story} representative={companyProfile.representative} />
   <ShowcaseSection
     id="products"
     title="プロダクト"
@@ -80,3 +87,17 @@
 </main>
 
 <Footer companyName={companyProfile.name} items={navItems} />
+
+<style>
+  @media not (scripting: none) {
+    main {
+      margin-top: calc(-1 * var(--header-height));
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :global(html:has(.home-hero)) {
+      scroll-behavior: auto;
+    }
+  }
+</style>

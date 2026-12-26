@@ -48,6 +48,8 @@
 
 <style>
   .services {
+    /* 共通のスクロール余白を相殺し、ヘッダー直下に写真の端を残さない。 */
+    scroll-margin-top: -18px;
     padding-top: clamp(44px, 6vw, 68px);
   }
 
