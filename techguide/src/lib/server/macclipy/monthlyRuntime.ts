@@ -2,7 +2,7 @@ import type { SurveyResponse } from '../../macclipy/monthly';
 import { sendSurveySlackNotification } from './monthlySurveySlack';
 import { dev } from '$app/env';
 import { getServerEnv } from '../env';
-import { requireMonthlySecret } from './monthlyConfiguration';
+import { requireFeedbackSecret } from './monthlyConfiguration';
 import { createS3Repository, type MonthlyRepository } from './monthlyRepository';
 import { createLocalRepository } from './monthlyLocalRepository';
 import { createAnalyticsRateLimiter } from './analyticsRateLimit';
@@ -19,18 +19,7 @@ export async function monthlyRepository(): Promise<MonthlyRepository> {
   ));
 }
 export async function feedbackSecret(): Promise<string> {
-  return requireMonthlySecret(
-    'MACCLIPY_FEEDBACK_SECRET',
-    await getServerEnv('MACCLIPY_FEEDBACK_SECRET'),
-    32,
-  );
-}
-export async function adminPassword(): Promise<string> {
-  return requireMonthlySecret(
-    'MACCLIPY_ADMIN_PASSWORD',
-    await getServerEnv('MACCLIPY_ADMIN_PASSWORD'),
-    24,
-  );
+  return requireFeedbackSecret(await getServerEnv('MACCLIPY_FEEDBACK_SECRET'));
 }
 export const loginLimiter = createAnalyticsRateLimiter({
   limit: 5,

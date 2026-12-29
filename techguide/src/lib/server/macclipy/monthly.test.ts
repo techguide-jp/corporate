@@ -16,14 +16,14 @@ import {
   readSurveyTicket,
   issueAdminSession,
   validAdminSession,
-  passwordMatches,
+  signToken,
 } from './monthlyTokens.ts';
 import { createLocalRepository } from './monthlyLocalRepository.ts';
 import { DocumentConflict, type MonthlyRepository } from './monthlyRepository.ts';
 import { getPublicCampaign, saveSurvey, getResponses, responseCsv } from './monthlyService.ts';
 import {
   MonthlyConfigurationError,
-  requireMonthlySecret,
+  requireFeedbackSecret,
   monthlyConfigurationMessage,
 } from './monthlyConfiguration.ts';
 const secret = 'development-test-secret-that-is-long-enough';
@@ -110,8 +110,10 @@ void test('admin session expires and cannot use a survey ticket or a rotated sec
     validAdminSession(issueSurveyTicket('2026-10', [], secret, 1000), secret, 2000),
     false,
   );
-  assert.equal(passwordMatches('correct', 'correct'), true);
-  assert.equal(passwordMatches('wrong', 'correct'), false);
+  assert.equal(
+    validAdminSession(signToken({ purpose: 'admin', expiresAt: 3000 }, secret), secret, 2000),
+    false,
+  );
 });
 void test('repository errors are never interpreted as no monthly configuration', async () => {
   const broken: MonthlyRepository = {
@@ -158,30 +160,22 @@ void test('concurrent editing conflicts and retried submissions are saved once',
 });
 
 void test('monthly configuration enforces secret lengths and only development shows setup details', () => {
-  for (const [name, minimumLength] of [
-    ['MACCLIPY_ADMIN_PASSWORD', 24],
-    ['MACCLIPY_FEEDBACK_SECRET', 32],
-  ] as const) {
-    assert.equal(
-      requireMonthlySecret(name, 'x'.repeat(minimumLength), minimumLength),
-      'x'.repeat(minimumLength),
+  assert.equal(requireFeedbackSecret('x'.repeat(32)), 'x'.repeat(32));
+  for (const value of [undefined, '', 'x'.repeat(31)]) {
+    assert.throws(
+      () => requireFeedbackSecret(value),
+      (error: unknown) => {
+        assert.ok(error instanceof MonthlyConfigurationError);
+        assert.ok(
+          monthlyConfigurationMessage(error, true).includes('MACCLIPY_FEEDBACK_SECRETを32文字以上'),
+        );
+        assert.equal(
+          monthlyConfigurationMessage(error, false),
+          '管理画面の設定が完了していません。',
+        );
+        return true;
+      },
     );
-    for (const value of [undefined, '', 'x'.repeat(minimumLength - 1)]) {
-      assert.throws(
-        () => requireMonthlySecret(name, value, minimumLength),
-        (error: unknown) => {
-          assert.ok(error instanceof MonthlyConfigurationError);
-          assert.ok(
-            monthlyConfigurationMessage(error, true).includes(`${name}を${minimumLength}文字以上`),
-          );
-          assert.equal(
-            monthlyConfigurationMessage(error, false),
-            '管理画面の設定が完了していません。',
-          );
-          return true;
-        },
-      );
-    }
   }
   assert.equal(
     monthlyConfigurationMessage(new Error('sensitive infrastructure detail'), true),
