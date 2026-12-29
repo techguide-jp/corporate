@@ -8,7 +8,7 @@ import { DocumentConflict } from '$lib/server/macclipy/monthlyRepository';
 import type { Actions, PageServerLoad } from './$types';
 export const prerender = false;
 export const load: PageServerLoad = async ({ cookies, url, setHeaders }) => {
-  await requireMonthlyAdmin(cookies);
+  await requireMonthlyAdmin(cookies, true, url);
   setHeaders({ 'cache-control': 'private, no-store', 'x-robots-tag': 'noindex, nofollow' });
   const month = url.searchParams.get('month') ?? currentMonth();
   if (!validMonth(month)) error(400, '対象月を確認してください。');

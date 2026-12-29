@@ -65,21 +65,23 @@ export function readSurveyTicket(
     return null;
   return value.id;
 }
-export function passwordMatches(provided: string, expected: string): boolean {
-  return timingSafeEqual(
-    createHash('sha256').update(provided).digest(),
-    createHash('sha256').update(expected).digest(),
-  );
+// 許可先またはクライアントの変更後に、以前のログインを引き継がない。
+export function adminSigningKey(secret: string, clientId: string, email: string): string {
+  return signature(JSON.stringify(['macclipy-google-admin', clientId, email]), secret);
 }
+export const ADMIN_SESSION_SECONDS = 8 * 3600;
 export function issueAdminSession(secret: string, now = Date.now()): string {
-  return signToken({ purpose: 'admin', expiresAt: now + 8 * 3600000 }, secret);
+  return signToken(
+    { purpose: 'google-admin', expiresAt: now + ADMIN_SESSION_SECONDS * 1000 },
+    secret,
+  );
 }
 export function validAdminSession(token: string, secret: string, now = Date.now()): boolean {
   const value = verifyToken(token, secret);
   return (
-    value?.purpose === 'admin' &&
+    value?.purpose === 'google-admin' &&
     typeof value.expiresAt === 'number' &&
     value.expiresAt > now &&
-    value.expiresAt <= now + 8 * 3600000
+    value.expiresAt <= now + ADMIN_SESSION_SECONDS * 1000
   );
 }
