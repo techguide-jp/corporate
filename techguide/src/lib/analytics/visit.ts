@@ -1,9 +1,12 @@
 import { createVisitTracker, normalizeAttributionPage } from './attribution';
+import { isSafeQrPage } from './privacy';
 
 let trackVisit: ReturnType<typeof createVisitTracker> | undefined;
 
 export function getBrowserAttribution() {
-  if (typeof window === 'undefined') return { landingPage: '', sourcePage: '' };
+  if (typeof window === 'undefined' || isSafeQrPage(new URL(window.location.href))) {
+    return { landingPage: '', sourcePage: '' };
+  }
   if (!trackVisit) {
     let storage: Storage | undefined;
     try {

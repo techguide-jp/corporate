@@ -1,6 +1,6 @@
 import { dev } from '$app/env';
 import { PUBLIC_GA_MEASUREMENT_ID } from '$app/env/public';
-import { analyticsPagePath, sanitizeAnalyticsUrl } from './privacy';
+import { analyticsPagePath, isSafeQrPage, sanitizeAnalyticsUrl } from './privacy';
 import { getBrowserAttribution } from './visit';
 
 export const GA_MEASUREMENT_ID = PUBLIC_GA_MEASUREMENT_ID.trim();
@@ -60,6 +60,7 @@ export function isGaEnabled(hostname?: string) {
 
 export function initializeGa(): boolean {
   if (typeof window === 'undefined' || !isGaEnabled(window.location.hostname)) return false;
+  if (isSafeQrPage(new URL(window.location.href))) return false;
   if (initialized) return true;
   window.dataLayer = window.dataLayer || [];
   window.gtag = function () {
