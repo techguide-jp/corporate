@@ -9,7 +9,10 @@ const SAFE_QUERY_KEYS = new Set([
 const SAFEQR_PATH = /^\/safeqr(?:\/|$)/;
 const SAFEQR_SUBJECTS = new Set(['SafeQR', 'SafeQRについて', 'SafeQRのプライバシーについて']);
 
-export function isSafeQrPage(url: URL): boolean {
+export function isSafeQrPage(url: {
+  readonly pathname: string;
+  readonly searchParams: Pick<URLSearchParams, 'get'>;
+}): boolean {
   if (SAFEQR_PATH.test(url.pathname)) return true;
   if (!/^\/contact\/?$/.test(url.pathname)) return false;
   return (
