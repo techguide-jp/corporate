@@ -2,7 +2,9 @@
   import { browser } from '$app/env';
   import { enhance, type SubmitFunction } from '$app/forms';
   import { beforeNavigate } from '$app/navigation';
+  import { page } from '$app/state';
   import { trackEvent } from '$lib/analytics';
+  import { isSafeQrPage } from '$lib/analytics/privacy';
   import { getBrowserAttribution } from '$lib/analytics/visit';
   import { createLeadEventTracker } from '$lib/contact/lead';
   import {
@@ -104,6 +106,9 @@
   const isRecruit = $derived(selectedCategory === RECRUIT_CATEGORY_ID);
   const isEmailVerificationApi = $derived(selectedCategory === EMAIL_VERIFICATION_API_CATEGORY_ID);
   const isMacClipy = $derived(selectedCategory === MACCLIPY_CATEGORY_ID);
+  const isSafeQr = $derived(
+    !motenji && data.selectedCategory === 'other' && isSafeQrPage(page.url),
+  );
   const isShusei = $derived(selectedCategory === SHUSEI_CATEGORY_ID);
   const isUbm = $derived(selectedCategory === UBM_CATEGORY_ID);
   const hasTurnstile = $derived(data.turnstileSiteKey.length > 0);
@@ -111,11 +116,19 @@
   const showRecruitAdvice = $derived(isRecruit && !isBusy && !!recruitAdvice);
   const showSuccessPanel = $derived(!isSubmitting && form?.ok === true);
   const hideContactForm = $derived(isSubmitting || showSuccessPanel);
-  const title = $derived(motenji ? 'モテンジ！受託相談 | TechGuide' : pageSeo.contact.title);
+  const title = $derived(
+    isSafeQr
+      ? 'SafeQR お問い合わせ | TechGuide'
+      : motenji
+        ? 'モテンジ！受託相談 | TechGuide'
+        : pageSeo.contact.title,
+  );
   const description = $derived(
-    motenji
-      ? 'エンジニアの受託相談。始め方、案件探し、商談、見積もりなど、相談したいことを選んで送れます。'
-      : pageSeo.contact.description,
+    isSafeQr
+      ? '使い方や不具合、プライバシーについてのお問い合わせを受け付けています。'
+      : motenji
+        ? 'エンジニアの受託相談。始め方、案件探し、商談、見積もりなど、相談したいことを選んで送れます。'
+        : pageSeo.contact.description,
   );
   const path = $derived(motenji ? MOTENJI_CONTACT_PATH : pageSeo.contact.path);
   const contactStructuredData = $derived(
@@ -471,20 +484,27 @@
           >
         </div>
       {:else}
-        <SectionHeading
-          title={isEmailVerificationApi ? EMAIL_VERIFICATION_API_SUBJECT : contactPageContent.title}
-          subtitle={isEmailVerificationApi
-            ? '使い方、判定結果、料金やご契約についてのご質問を受け付けています。'
-            : contactPageContent.subtitle}
-          level={1}
-        />
-
-        {#if !isEmailVerificationApi}
-          <p class="contact-page__lead">{contactPageContent.lead}</p>
+        {#if isSafeQr}
+          <SectionHeading title="SafeQR サポート" subtitle={description} level={1} />
+        {:else}
+          <SectionHeading
+            title={isEmailVerificationApi
+              ? EMAIL_VERIFICATION_API_SUBJECT
+              : contactPageContent.title}
+            subtitle={isEmailVerificationApi
+              ? '使い方、判定結果、料金やご契約についてのご質問を受け付けています。'
+              : contactPageContent.subtitle}
+            level={1}
+          />
+          {#if !isEmailVerificationApi}
+            <p class="contact-page__lead">{contactPageContent.lead}</p>
+          {/if}
         {/if}
         {#if !hideContactForm}
           <a class="contact-page__form-link" href="#contact-form"
-            >{isEmailVerificationApi ? 'お問い合わせ内容を入力する' : '相談内容を入力する'}</a
+            >{isSafeQr || isEmailVerificationApi
+              ? 'お問い合わせ内容を入力する'
+              : '相談内容を入力する'}</a
           >
         {/if}
       {/if}
@@ -492,7 +512,17 @@
       <div class:contact-page__content--feedback={hideContactForm} class="contact-page__content">
         {#if !motenji}
           <div class="contact-page__details" hidden={hideContactForm}>
-            {#if isEmailVerificationApi}
+            {#if isSafeQr}
+              <section class="contact-page__panel">
+                <h2>不具合をお知らせいただくとき</h2>
+                <p>分かる範囲で、次の情報をお書きください。</p>
+                <ul class="contact-page__support-list">
+                  <li>iPhone・iPadの機種とOSのバージョン</li>
+                  <li>SafeQRの「設定」に表示されるバージョン</li>
+                  <li>問題が起きたときの操作と表示されたメッセージ</li>
+                </ul>
+              </section>
+            {:else if isEmailVerificationApi}
               <section class="contact-page__panel">
                 <h2>法人APIのお申し込み</h2>
                 <p>
@@ -590,7 +620,7 @@
           oninput={startForm}
           onchange={startForm}
           method="POST"
-          action="?/submit"
+          action={isSafeQr ? '?/submit&category=other&subject=SafeQR' : '?/submit'}
           class="contact-form"
           hidden={hideContactForm}
           aria-hidden={hideContactForm ? 'true' : undefined}
@@ -608,8 +638,16 @@
             value={values.sourcePage || attribution.sourcePage}
           />
           <div class="contact-form__header">
-            <h2>{motenji ? '相談内容を選ぶ' : contactPageContent.formTitle}</h2>
-            {#if !motenji && !isEmailVerificationApi}
+            <h2>
+              {isSafeQr
+                ? 'SafeQRへのお問い合わせ'
+                : motenji
+                  ? '相談内容を選ぶ'
+                  : contactPageContent.formTitle}
+            </h2>
+            {#if isSafeQr}
+              <p>履歴や読み取ったURLが自動で送られることはありません。</p>
+            {:else if !motenji && !isEmailVerificationApi}
               <p>{contactPageContent.formDescription}</p>
             {/if}
           </div>
@@ -678,6 +716,8 @@
                   {/if}
                 </label>
               {/if}
+            {:else if isSafeQr}
+              <input type="hidden" name="category" value="other" />
             {:else}
               {#if categoryFiltersReady}
                 <label class="contact-form__field" for="category-group">
@@ -789,7 +829,7 @@
               <p class="motenji__reply">入力したメールアドレスに、受付の控えをお送りします。</p>
             {:else}
               <label class="contact-form__field" for="company">
-                <span>会社名・屋号</span>
+                <span>会社名・屋号{isSafeQr ? '（任意）' : ''}</span>
                 <input
                   id="company"
                   name="company"
@@ -824,15 +864,17 @@
                   aria-describedby="message-help"
                 ></textarea>
                 <em id="message-help">
-                  {isEmailVerificationApi
-                    ? '使い方、判定結果、お支払いなど、確認したいことを自由にお書きください。'
-                    : isMacClipy
-                      ? '不具合の場合は、macOS・MacClipyのバージョンと再現手順を分かる範囲でご記入ください。'
-                      : isShusei
-                        ? '守成クラブについて聞いてみたいことや、参加を検討している例会などを分かる範囲でご記入ください。'
-                        : isUbm
-                          ? 'UBMについて聞いてみたいことをご記入ください。オンラインで話したい場合は、その旨もお知らせください。'
-                          : '現在の状況、相談したいこと、希望時期、参考URLなどを分かる範囲でご記入ください。'}
+                  {isSafeQr
+                    ? 'QRコードの内容やURL、パスワードなど、相談に不要な情報は記載しないでください。'
+                    : isEmailVerificationApi
+                      ? '使い方、判定結果、お支払いなど、確認したいことを自由にお書きください。'
+                      : isMacClipy
+                        ? '不具合の場合は、macOS・MacClipyのバージョンと再現手順を分かる範囲でご記入ください。'
+                        : isShusei
+                          ? '守成クラブについて聞いてみたいことや、参加を検討している例会などを分かる範囲でご記入ください。'
+                          : isUbm
+                            ? 'UBMについて聞いてみたいことをご記入ください。オンラインで話したい場合は、その旨もお知らせください。'
+                            : '現在の状況、相談したいこと、希望時期、参考URLなどを分かる範囲でご記入ください。'}
                 </em>
                 {#if fieldErrors.message}
                   <small>{fieldErrors.message}</small>
