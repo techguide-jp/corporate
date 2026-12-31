@@ -162,7 +162,13 @@
   });
 
   function formEvent(
-    eventName: 'form_view' | 'form_start' | 'form_submit_attempt' | 'form_submit_error',
+    eventName:
+      | 'form_view'
+      | 'form_start'
+      | 'form_submit_attempt'
+      | 'form_submit_error'
+      | 'recruit_verification_retry'
+      | 'contact_form_fallback_click',
     errorKind?: string,
   ) {
     trackEvent(eventName, {
@@ -281,6 +287,7 @@
       cancel();
       return;
     }
+    if (showRecruitAdvice) formEvent('recruit_verification_retry');
     formEvent('form_submit_attempt');
     const generation = ++submissionGeneration;
     submissionError = '';
@@ -1051,20 +1058,14 @@
                 id="turnstile-status"
                 role="status"
                 aria-live="polite"
-                class:verification-help={showRecruitAdvice}
+                class:verification-help={isRecruit && !isBusy}
               >
                 {#if showRecruitAdvice}
                   <strong>認証が完了せず、応募は送信されていません。</strong>
                   入力内容はこの画面に残っています。{recruitAdvice}
-                  {#if recruitFailures >= 2}
-                    <span id="recruit-email"
-                      >認証が続けて失敗する場合は、メールで採用担当にご相談ください。
-                      <a
-                        href={`mailto:${contactInfo.email}?subject=${encodeURIComponent('採用フォームの認証について')}`}
-                        >{contactInfo.email}</a
-                      >
-                    </span>
-                  {/if}
+                {:else if isRecruit && !isBusy && !turnstileClientError && !fieldErrors.turnstile}
+                  <strong>応募の送信は、ご本人が行ってください。</strong>
+                  AIで応募文を作成した場合も、自動送信はできません。内容を確認し、ご自身で「内容を送信」を押してください。
                 {:else}
                   {turnstileClientError ||
                     (turnstileToken
@@ -1109,6 +1110,19 @@
                     ? '相談内容を送信'
                     : '内容を送信'}
           </button>
+          {#if hasTurnstile && showRecruitAdvice && recruitFailures >= 2}
+            <details class="recruit-help">
+              <summary>ご本人が操作しても送信できない場合</summary>
+              <p>
+                ブラウザを変えても解決しない場合は、応募書類や個人情報を添えず、認証の状況だけをお知らせください。
+              </p>
+              <a
+                href={`mailto:${contactInfo.email}?subject=${encodeURIComponent('採用フォームの認証について')}`}
+                onclick={() => formEvent('contact_form_fallback_click')}
+                >認証トラブルをメールで相談する</a
+              >
+            </details>
+          {/if}
         </form>
       </div>
     </div>
@@ -1548,7 +1562,18 @@
     overflow-wrap: anywhere;
   }
 
-  .verification-help a {
+  .recruit-help {
+    color: var(--color-ink);
+    line-height: 1.7;
+  }
+
+  .recruit-help summary {
+    padding-block: 10px;
+    cursor: pointer;
+    font-weight: 700;
+  }
+
+  .recruit-help a {
     display: block;
     width: fit-content;
     padding-block: 8px;

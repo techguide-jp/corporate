@@ -52,6 +52,7 @@ export function recruitVerificationAdvice(reason: TurnstileClientReason | Turnst
     case 'client_iframe':
       return '認証画面を読み込めませんでした。通信状況とブラウザのJavaScriptの設定を確認し、「確認して再送信」を押してください。';
     case 'client_challenge':
+      return '自動操作と判定された可能性があります。AIなどに操作を任せている場合は、ここからご本人が操作し、「確認して再送信」を押してください。解決しない場合は、入力内容を控えてから普段のブラウザでお試しください。';
     case 'client_unknown':
       return '安定した通信環境で「確認して再送信」を押してください。アプリ内で開いている場合は、入力内容を控えてから普段のブラウザでお試しください。';
     default:

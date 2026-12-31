@@ -10,6 +10,14 @@ import {
 await test('recruit guidance gives actionable steps without attributing fault', () => {
   const challenge = recruitVerificationAdvice(classifyTurnstileClientError('600010'));
   assert.match(challenge, /入力内容を控えて.*ブラウザ/);
+  assert.match(challenge, /可能性.*ご本人.*確認して再送信/);
+  assert.match(recruitVerificationAdvice(classifyTurnstileClientError('300030')), /自動操作/);
+  for (const code of ['110600', '110620', '200100', '200500', 'unknown']) {
+    assert.doesNotMatch(
+      recruitVerificationAdvice(classifyTurnstileClientError(code)),
+      /自動操作|AI/,
+    );
+  }
   assert.doesNotMatch(challenge, /bot|ロボット|600010/i);
   assert.match(recruitVerificationAdvice('client_clock'), /日時/);
   assert.match(recruitVerificationAdvice('client_load'), /JavaScript/);

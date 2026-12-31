@@ -22,6 +22,7 @@ function flushMicrotasks() {
 }
 
 function harness() {
+  const events: string[] = [];
   const source = readFileSync(
     new URL('../components/contact/ContactPage.svelte', import.meta.url),
     'utf8',
@@ -92,7 +93,9 @@ function harness() {
     MIN_SUBMITTING_MS: 0,
     data: { turnstileSiteKey: 'test-key' },
     turnstileContainer: { scrollIntoView() {} },
-    formEvent() {},
+    formEvent(name: string) {
+      events.push(name);
+    },
     scrollSubmissionStatusIntoView() {},
     tick: () => Promise.resolve(),
     turnstileChallenge: {
@@ -117,7 +120,14 @@ function harness() {
   vm.runInNewContext(code, context);
   assert.ok(navigate);
   assert.ok(context.submitForTest);
-  return { state, attempts, navigate, submit: context.submitForTest, cancels: () => cancelCount };
+  return {
+    state,
+    events,
+    attempts,
+    navigate,
+    submit: context.submitForTest,
+    cancels: () => cancelCount,
+  };
 }
 
 void test('採用の認証失敗は再試行で累積し、遷移時に案内と回数をリセットする', async () => {
@@ -144,6 +154,13 @@ void test('採用の認証失敗は再試行で累積し、遷移時に案内と
     assert.match(t.state.recruitAdvice, /再送信/);
   }
   assert.equal(cancelled, 2);
+  assert.deepEqual(t.events, [
+    'form_submit_attempt',
+    'form_submit_error',
+    'recruit_verification_retry',
+    'form_submit_attempt',
+    'form_submit_error',
+  ]);
   t.navigate();
   assert.equal(t.state.recruitFailures, 0);
   assert.equal(t.state.recruitAdvice, '');
