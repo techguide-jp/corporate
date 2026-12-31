@@ -1,4 +1,5 @@
 <script lang="ts">
+  import MonthlyMessageBody from './MonthlyMessageBody.svelte';
   import { enhance } from '$app/forms';
   import { resolve } from '$lib/utils/paths';
   import { untrack } from 'svelte';
@@ -91,6 +92,10 @@
         placeholder="空欄ならデフォルトメッセージ"
       ></textarea></label
     >
+    <p class="help">
+      本文にはMarkdownが使えます。例：**太字**、## 見出し、-
+      箇条書き、[リンク名](https://example.com/)。改行も反映します。
+    </p>
     <h3>追加のアンケート質問</h3>
     <p class="help">
       用途・機能の要望・職種・満足度に加える質問です。最大6問、すべて任意です。感想欄は最後に表示します。
@@ -134,7 +139,7 @@
       <summary>利用者に届く内容のプレビュー</summary>
       <div class="preview">
         <h3>{preview.title}</h3>
-        <p class="message">{preview.message}</p>
+        <MonthlyMessageBody message={preview.message} />
         <p>［アンケートに回答する］</p>
         <ol>
           {#each questionsFor(preview) as question (question.id)}<li>
@@ -226,10 +231,6 @@
     border: 1px solid #dbe7eb;
     border-radius: 12px;
     background: #f6fafb;
-  }
-  .message {
-    white-space: pre-wrap;
-    line-height: 1.8;
   }
   li {
     margin: 12px 0;

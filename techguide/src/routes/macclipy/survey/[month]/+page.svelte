@@ -1,6 +1,7 @@
 <script lang="ts">
   import { enhance } from '$app/forms';
   import { resolve } from '$lib/utils/paths';
+  import MonthlyMessageBody from '$lib/components/macclipy/MonthlyMessageBody.svelte';
   import SurveyQuestionField from '$lib/components/macclipy/SurveyQuestionField.svelte';
   import type { PageProps } from './$types';
   let { data, form }: PageProps = $props();
@@ -19,7 +20,7 @@
   <a href={resolve('/macclipy/')}>MacClipy</a>
   <p class="eyebrow">{data.campaign.month} · MacClipy便り</p>
   <h1>{data.campaign.title}</h1>
-  <p class="message">{data.campaign.message}</p>
+  <MonthlyMessageBody message={data.campaign.message} />
   <section class="card">
     {#if form?.ok}
       <h2>ご回答ありがとうございました</h2>
@@ -86,11 +87,6 @@
   h1 {
     font-size: 30px;
     line-height: 1.5;
-  }
-  .message {
-    white-space: pre-wrap;
-    line-height: 1.9;
-    margin: 24px 0 32px;
   }
   .card {
     background: #fff;
