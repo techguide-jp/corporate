@@ -30,6 +30,7 @@ export interface AnalyticsMetadata {
     | 'service_view'
     | 'service_cta_click'
     | 'contact_form_fallback_click'
+    | 'recruit_verification_retry'
     | 'regional_link_click'
     | 'business_automation_click'
     | 'form_flow_click'
