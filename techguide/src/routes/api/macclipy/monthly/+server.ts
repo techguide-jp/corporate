@@ -1,3 +1,4 @@
+import { monthlyMessageBody } from '$lib/macclipy/messageMarkdown';
 import { json } from '@sveltejs/kit';
 import { currentMonth } from '$lib/macclipy/monthly';
 import { monthlyRepository } from '$lib/server/macclipy/monthlyRuntime';
@@ -6,7 +7,7 @@ import type { RequestHandler } from './$types';
 export const prerender = false;
 // MacClipyは転送を拒否するため、アプリが使う末尾スラッシュ付きURLを直接受け付ける。
 export const trailingSlash = 'always';
-export const GET: RequestHandler = async () => {
+export const GET: RequestHandler = async ({ url }) => {
   try {
     const month = currentMonth();
     const campaign = await getPublicCampaign(await monthlyRepository(), month);
@@ -14,7 +15,7 @@ export const GET: RequestHandler = async () => {
       {
         month,
         title: campaign.title,
-        message: campaign.message,
+        ...monthlyMessageBody(campaign.message, url.searchParams.get('format') === 'markdown'),
         surveyURL: `https://techguide.jp/macclipy/survey/${month}/`,
       },
       { headers: { 'cache-control': 'no-store' } },
