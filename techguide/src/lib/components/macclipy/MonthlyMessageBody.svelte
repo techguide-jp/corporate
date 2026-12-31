@@ -4,12 +4,18 @@
   const nodes = $derived(messageNodes(message));
   const links = $derived(messageLinks(nodes));
   let notice = $state('');
+  let copyingURL = $state<string | null>(null);
   async function copyLink(url: string): Promise<void> {
+    if (copyingURL) return;
+    copyingURL = url;
+    notice = '';
     try {
       await navigator.clipboard.writeText(url);
       notice = 'リンクをコピーしました。';
     } catch {
       notice = 'コピーできませんでした。リンクを長押し、または右クリックしてコピーしてください。';
+    } finally {
+      copyingURL = null;
     }
   }
 </script>
@@ -56,7 +62,9 @@
             <span>{link}</span><button
               type="button"
               onclick={() => copyLink(link)}
-              aria-label={link + ' をコピー'}>コピー</button
+              disabled={copyingURL !== null}
+              aria-busy={copyingURL === link}
+              aria-label={link + ' をコピー'}>{copyingURL === link ? 'コピー中…' : 'コピー'}</button
             >
           </li>{/each}
       </ul>
@@ -163,6 +171,7 @@
     min-width: 0;
   }
   button {
+    min-width: 94px;
     flex-shrink: 0;
     border: 1px solid #9db8be;
     border-radius: 6px;
@@ -171,6 +180,10 @@
     color: #126574;
     cursor: pointer;
     font: inherit;
+  }
+  button:disabled {
+    opacity: 0.65;
+    cursor: wait;
   }
   button:focus-visible,
   summary:focus-visible,
