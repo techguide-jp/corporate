@@ -1,3 +1,4 @@
+import { startPublicDwell } from './public-dwell';
 import { dev } from '$app/env';
 import { PUBLIC_GA_MEASUREMENT_ID } from '$app/env/public';
 import { analyticsPagePath, isSafeQrPage, sanitizeAnalyticsUrl } from './privacy';
@@ -121,6 +122,7 @@ export function trackPageView({
     page_location: sanitizeAnalyticsUrl(pageLocation),
     page_referrer: pageReferrer ? sanitizeAnalyticsUrl(pageReferrer) : '',
   });
+  startPublicDwell(GA_MEASUREMENT_ID);
   callGtag('event', 'page_view', {
     send_to: GA_MEASUREMENT_ID,
     page_title: pageTitle,
