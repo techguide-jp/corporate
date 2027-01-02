@@ -579,13 +579,13 @@
                   {/each}
                 </ul>
                 <p class="lp-estimate">
-                  月々の閲覧数と送信数から、LP制作の初年度の費用を確認できます。
+                  アクセス数がわからなくても、LP制作の初年度の費用を利用例から確認できます。
                   <a
                     href={lpBoostHref('contact_estimate')}
                     rel="external noreferrer"
                     target="_blank"
                     onclick={() => trackEvent('lpboost_click', { placement: 'contact_estimate' })}
-                    >LP Boostで料金を試算する <span aria-hidden="true">↗</span></a
+                    >LP Boostの料金例を見る <span aria-hidden="true">↗</span></a
                   >
                 </p>
               </section>
