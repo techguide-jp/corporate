@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { lpBoostHref } from '$lib/data/lpboost';
   import { browser } from '$app/env';
   import { enhance, type SubmitFunction } from '$app/forms';
   import { beforeNavigate } from '$app/navigation';
@@ -577,6 +578,16 @@
                     <li>{item}</li>
                   {/each}
                 </ul>
+                <p class="lp-estimate">
+                  月々の閲覧数と送信数から、LP制作の初年度の費用を確認できます。
+                  <a
+                    href={lpBoostHref('contact_estimate')}
+                    rel="external noreferrer"
+                    target="_blank"
+                    onclick={() => trackEvent('lpboost_click', { placement: 'contact_estimate' })}
+                    >LP Boostで料金を試算する <span aria-hidden="true">↗</span></a
+                  >
+                </p>
               </section>
 
               <section class="contact-page__panel">
@@ -1132,6 +1143,20 @@
 <Footer companyName={companyProfile.name} items={navItems} />
 
 <style>
+  .contact-page__panel .lp-estimate {
+    margin-top: 1.1rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--color-line);
+  }
+  .lp-estimate a {
+    display: block;
+    font-weight: 700;
+    color: var(--color-ink);
+    text-decoration: underline;
+    text-underline-offset: 0.24em;
+    padding-block: 0.5rem;
+  }
+
   .motenji {
     --color-primary-deep: #264c3e;
     --color-primary: #376b55;

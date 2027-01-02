@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { lpBoostHref } from '$lib/data/lpboost';
   import { asset, resolve } from '$lib/utils/paths';
   import { trackEvent } from '$lib/analytics';
   import type { ServiceItem } from '$lib/types/content';
@@ -43,10 +44,70 @@
         </a>
       {/each}
     </div>
+    <a
+      class="lp-boost"
+      href={lpBoostHref('home_development')}
+      rel="external noreferrer"
+      target="_blank"
+      onclick={() => trackEvent('lpboost_click', { placement: 'home_development' })}
+    >
+      <div>
+        <h3>LP制作をお考えの方へ</h3>
+        <p>LP Boostなら、フォーム・LINE連携・計測設定まで含めて<span>66,000円（税込）</span>。</p>
+      </div>
+      <span class="lp-link">料金と制作実例を見る <span aria-hidden="true">↗</span></span>
+    </a>
   </div>
 </section>
 
 <style>
+  .lp-boost {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-top: 1.6rem;
+    border-block: 1px solid var(--color-line);
+    padding: 1.45rem 0.25rem;
+    color: var(--color-ink);
+    text-decoration: none;
+  }
+  .lp-boost h3 {
+    padding: 0;
+    margin: 0 0 0.35rem;
+    font: 700 1.17rem/1.6 var(--font-heading);
+  }
+  .lp-boost p {
+    padding: 0;
+    margin: 0;
+    font-size: 0.96rem;
+    line-height: 1.85;
+    color: var(--color-ink-soft);
+  }
+  .lp-boost p span {
+    white-space: nowrap;
+    font-weight: 700;
+  }
+  .lp-link {
+    flex-shrink: 0;
+    display: inline-flex;
+    gap: 0.5rem;
+    align-items: center;
+    font-weight: 700;
+    border-bottom: 2px solid var(--color-primary);
+    padding-block: 0.4rem;
+  }
+  .lp-boost:hover .lp-link {
+    border-color: currentColor;
+  }
+  @media (max-width: 760px) {
+    .lp-boost {
+      display: grid;
+      justify-items: start;
+      gap: 0.4rem;
+    }
+  }
+
   .services {
     /* 共通のスクロール余白を相殺し、ヘッダー直下に写真の端を残さない。 */
     scroll-margin-top: -18px;

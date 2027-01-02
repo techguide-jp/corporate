@@ -1,3 +1,5 @@
+import { lpBoostHref } from './lpboost';
+export { lpBoostHref };
 import type {
   AccessInfo,
   ActionLink,
@@ -33,12 +35,6 @@ export const academyInterviewUrl =
   'https://academy-meikan.kitaharatakahiko-academy.com/2026/07/19/takahashiyuta/';
 const businessYouTubeUrl = 'https://www.youtube.com/@techguide_jp';
 const engineerYouTubeUrl = 'https://www.youtube.com/@mote-engi';
-
-export function lpBoostHref(
-  placement: 'profile_showcase' | 'services_visual' | 'services_related' | 'instagram_choice',
-) {
-  return `https://lpboost-prod.lpboost.workers.dev/?utm_source=techguide&utm_medium=referral&utm_campaign=lpboost_referral&utm_content=${placement}`;
-}
 
 export const pageSeo: Record<
   | 'home'
@@ -441,9 +437,10 @@ export const profilePageContent: ProfilePageContent = {
       ctaLabel: 'サイトを見る',
     },
     {
-      title: 'LPBoost｜LP制作・運用支援',
-      description: 'サービスの紹介ページを制作し、公開後の運用や改善も支援します。',
-      image: '/images/showcase/profile-lpboost.webp',
+      title: 'LP Boost｜LP制作・運用支援',
+      description: 'LP制作は税込66,000円。フォームやLINEへの案内、公開後の計測まで支援します。',
+      image: '/images/showcase/lp-boost.jpg',
+      imageFit: 'contain',
       href: lpBoostHref('profile_showcase'),
       ctaLabel: 'サービスを見る',
     },
@@ -554,14 +551,15 @@ export const serviceDetails: ServiceDetail[] = [
       description:
         '見る人・使う人を思い浮かべながら、載せる情報や必要な機能を考えます。公開後も、実際の使われ方に合わせて改善します。',
       href: lpBoostHref('services_visual'),
-      ctaLabel: 'LP Boost を見る',
+      ctaLabel: 'LP制作の料金と実例を見る',
     },
     relatedItems: [
       {
         title: 'LP Boost',
         description:
           'サービス紹介ページ（LP）の制作や、申し込み・お問い合わせにつながりやすくするための改善',
-        image: '/images/showcase/lpboost-hero.webp',
+        image: '/images/showcase/lp-boost.jpg',
+        imageFit: 'contain',
         href: lpBoostHref('services_related'),
         ctaLabel: 'サービスを見る',
       },

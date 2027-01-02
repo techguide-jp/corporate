@@ -1,3 +1,4 @@
+import { lpBoostHref } from './lpboost';
 import type { ActionLink, ShowcaseItem } from '$lib/types/content';
 
 const ticketCraft: ShowcaseItem = {
@@ -28,6 +29,15 @@ export const featuredProductItems = [ticketCraft, audioScript, artisanCore];
 
 export const productItems: ShowcaseItem[] = [
   ticketCraft,
+  {
+    title: 'LP Boost',
+    description:
+      'サービスの紹介から申し込みまでを1ページに。フォーム、LINE連携、アクセス計測の設定を含め、税込66,000円で制作します。',
+    image: '/images/showcase/lp-boost.jpg',
+    imageFit: 'contain',
+    href: lpBoostHref('products'),
+    ctaLabel: '料金と制作実例を見る',
+  },
   audioScript,
   {
     title: 'Koi-Tre（コイトレ）',
