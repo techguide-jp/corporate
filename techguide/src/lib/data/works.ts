@@ -1,3 +1,4 @@
+import { lpBoostHref } from './lpboost';
 import type { ShowcaseItem } from '$lib/types/content';
 
 // 公開サイト・掲載済みの紹介で確認できる担当範囲を記載する。
@@ -21,6 +22,7 @@ export const publicWorks = {
     scope: '講座紹介・申込LPの制作',
     image: '/images/showcase/aromine-hero.webp',
     href: 'https://aromine.vercel.app/',
+    secondaryLink: { href: lpBoostHref('work_aromine'), label: 'LP Boostで制作の工夫を見る' },
     ctaLabel: '公開サイトを見る',
   },
   shusei: {
@@ -29,6 +31,7 @@ export const publicWorks = {
     scope: '公式サイト制作、例会案内・イベント導線の整理',
     image: '/images/showcase/shusei-shinagawa-hero.webp',
     href: 'https://www.shusei-tokyoshinagawa.com/',
+    secondaryLink: { href: lpBoostHref('work_shinagawa'), label: 'LP Boostで制作の工夫を見る' },
     ctaLabel: '公開サイトを見る',
   },
 } satisfies Record<string, ShowcaseItem>;
