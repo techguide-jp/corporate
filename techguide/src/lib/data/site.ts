@@ -34,6 +34,12 @@ export const academyInterviewUrl =
 const businessYouTubeUrl = 'https://www.youtube.com/@techguide_jp';
 const engineerYouTubeUrl = 'https://www.youtube.com/@mote-engi';
 
+export function lpBoostHref(
+  placement: 'profile_showcase' | 'services_visual' | 'services_related' | 'instagram_choice',
+) {
+  return `https://lpboost-prod.lpboost.workers.dev/?utm_source=techguide&utm_medium=referral&utm_campaign=lpboost_referral&utm_content=${placement}`;
+}
+
 export const pageSeo: Record<
   | 'home'
   | 'services'
@@ -438,7 +444,7 @@ export const profilePageContent: ProfilePageContent = {
       title: 'LPBoost｜LP制作・運用支援',
       description: 'サービスの紹介ページを制作し、公開後の運用や改善も支援します。',
       image: '/images/showcase/profile-lpboost.webp',
-      href: 'https://lpboost-prod.lpboost.workers.dev/',
+      href: lpBoostHref('profile_showcase'),
       ctaLabel: 'サービスを見る',
     },
     {
@@ -547,7 +553,7 @@ export const serviceDetails: ServiceDetail[] = [
       title: '伝わること、使いやすいことを大切に',
       description:
         '見る人・使う人を思い浮かべながら、載せる情報や必要な機能を考えます。公開後も、実際の使われ方に合わせて改善します。',
-      href: 'https://lpboost-prod.lpboost.workers.dev/',
+      href: lpBoostHref('services_visual'),
       ctaLabel: 'LP Boost を見る',
     },
     relatedItems: [
@@ -556,7 +562,7 @@ export const serviceDetails: ServiceDetail[] = [
         description:
           'サービス紹介ページ（LP）の制作や、申し込み・お問い合わせにつながりやすくするための改善',
         image: '/images/showcase/lpboost-hero.webp',
-        href: 'https://lpboost-prod.lpboost.workers.dev/',
+        href: lpBoostHref('services_related'),
         ctaLabel: 'サービスを見る',
       },
       {

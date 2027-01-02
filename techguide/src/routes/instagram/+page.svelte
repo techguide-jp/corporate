@@ -2,7 +2,13 @@
   import { asset, resolve } from '$lib/utils/paths';
   import { trackEvent, type AnalyticsMetadata } from '$lib/analytics';
   import SeoHead from '$lib/components/seo/SeoHead.svelte';
-  import { companyProfile, instagramProfileUrl, pageSeo, profilePageContent } from '$lib/data/site';
+  import {
+    companyProfile,
+    instagramProfileUrl,
+    lpBoostHref,
+    pageSeo,
+    profilePageContent,
+  } from '$lib/data/site';
   import { buildBreadcrumbJsonLd, buildWebPageJsonLd, serializeJsonLd } from '$lib/seo';
 
   interface ChoiceItemBase {
@@ -51,7 +57,7 @@
       description:
         '原稿やデザインだけでなく、フォームや相談につながる流れ、公開後の計測まで含めて整えます。',
       ctaLabel: 'LP制作の内容を見る',
-      href: 'https://lpboost-prod.lpboost.workers.dev/',
+      href: lpBoostHref('instagram_choice'),
       eventName: 'lpboost_click',
     },
     {
